@@ -392,6 +392,12 @@ function asStatus(v: unknown): PropertyStatus {
  * caller holding the token can read. Per the design spec, this is by
  * design (link is meant to be forwardable by the seller to family).
  */
+/**
+ * Posts dated more than this many days before the listing date belong to a
+ * prior listing of the same address and are excluded from the Owner Story.
+ */
+export const LISTING_PERIOD_BUFFER_DAYS = 14;
+
 export async function fetchOwnerStoryByToken(
   token: string,
 ): Promise<OwnerStoryData | null> {
@@ -554,6 +560,22 @@ export async function fetchOwnerStoryByToken(
   for (const r of (postDirect.data ?? []) as RawPost[]) byId.set(r.id, r);
   for (const r of joinRows) if (!byId.has(r.id)) byId.set(r.id, r);
   for (const r of fallbackRows) if (!byId.has(r.id)) byId.set(r.id, r);
+
+  // 2026-11-16 — current-listing-period floor. A relisted address shares its
+  // street address with the prior listing, so address-tier auto-links pull
+  // in last year's posts (1217 Forge Rd: 8 posts from Nov 2025 on a 10/25/26
+  // relist). Drop anything posted more than LISTING_PERIOD_BUFFER_DAYS before
+  // the listing date; the buffer keeps Coming Soon posts.
+  const periodFloorMs = propRow.listing_date
+    ? new Date(`${propRow.listing_date}T00:00:00Z`).getTime() -
+      LISTING_PERIOD_BUFFER_DAYS * 86_400_000
+    : null;
+  if (periodFloorMs !== null && Number.isFinite(periodFloorMs)) {
+    for (const [id, r] of byId) {
+      if (!r.posted_at) continue;
+      if (new Date(r.posted_at).getTime() < periodFloorMs) byId.delete(id);
+    }
+  }
 
   const merged = Array.from(byId.values()).sort((a, b) => {
     const ta = a.posted_at ? new Date(a.posted_at).getTime() : 0;
