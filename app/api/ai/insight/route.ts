@@ -225,7 +225,8 @@ async function buildInsightContext(
         .from("posts")
         .select("metrics, posted_at")
         .eq("agent_name", thisRow.agent_name)
-        .neq("id", postId);
+        .neq("id", postId)
+        .gte("posted_at", cutoff);
       ctx.agent_baseline = aggregateBaseline(agentRows, cutoff);
     }
 
@@ -235,7 +236,11 @@ async function buildInsightContext(
         .from("posts")
         .select("metrics, posted_at")
         .eq("office_id", thisRow.office_id)
-        .neq("id", postId);
+        .neq("id", postId)
+        // Filter to the 30-day window in the query: without it this pulled
+        // the office's whole history (~1,700 rows) and PostgREST returned
+        // only 1,000 of them.
+        .gte("posted_at", cutoff);
       ctx.office_baseline = aggregateBaseline(officeRows, cutoff);
     }
   } catch (e) {

@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reachOf as sharedReachOf } from "@/lib/data/post-metrics";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /**
  * Data fetcher for the weekly social media email report.
@@ -465,18 +466,26 @@ export async function loadWeeklySocialReportData(
     const supabase = createAdminClient();
 
     // Single big query covering ytdLastYear → weekEnd. We then bucket into the
-    // various windows in JS. Total rows is small (<2k for one brokerage over
+    // various windows in JS. Total rows is small (~2k for one brokerage over
     // ~17 months) so this is well within request limits.
-    const { data, error } = await supabase
-      .from("posts")
-      .select(
-        "id, platform, caption, permalink, thumbnail_url, posted_at, metrics, property_id, group_id, office_id, agent_name, media_type",
-      )
-      .gte("posted_at", win.ytdYoYStartIso)
-      .lt("posted_at", win.weekEndIso);
-    if (error || !data) return empty;
+    // Paged: this window is ~1,700 rows and PostgREST silently caps a
+    // single response at 1,000 (see fetchAllRows).
+    const { data, error } = await fetchAllRows<PostRow>(
+      "weekly-social/posts",
+      (from, to) =>
+        supabase
+          .from("posts")
+          .select(
+            "id, platform, caption, permalink, thumbnail_url, posted_at, metrics, property_id, group_id, office_id, agent_name, media_type",
+          )
+          .gte("posted_at", win.ytdYoYStartIso)
+          .lt("posted_at", win.weekEndIso)
+          .order("id", { ascending: true })
+          .range(from, to),
+    );
+    if (error) return empty;
 
-    const rows = data as unknown as PostRow[];
+    const rows = data;
 
     // Pre-compute timestamp once per row.
     const stamped = rows

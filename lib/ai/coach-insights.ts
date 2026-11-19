@@ -20,6 +20,7 @@
 import "server-only";
 import { ANTHROPIC_MODELS, getAnthropic } from "./anthropic";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import type { Json } from "@/lib/supabase/types";
 import type {
   Platform,
@@ -95,16 +96,24 @@ async function loadRecentPerformance(
     officeFilterId = officeRow.id;
   }
 
-  let query = supabase
-    .from("posts")
-    .select(
-      "id, platform, category, caption, metrics, property_id, office_id",
-    )
-    .gte("posted_at", cutoffIso);
-  if (officeFilterId) query = query.eq("office_id", officeFilterId);
-
-  const { data: postRows, error } = await query;
-  if (error || !postRows) return [];
+  // Paged past the 1,000-row PostgREST cap (see fetchAllRows).
+  const { data: postRows, error } = await fetchAllRows<{
+    id: string;
+    platform: string;
+    category: string | null;
+    caption: string | null;
+    metrics: Json | null;
+    property_id: string | null;
+    office_id: string | null;
+  }>("coach-insights/posts", (from, to) => {
+    let q = supabase
+      .from("posts")
+      .select("id, platform, category, caption, metrics, property_id, office_id")
+      .gte("posted_at", cutoffIso);
+    if (officeFilterId) q = q.eq("office_id", officeFilterId);
+    return q.order("id", { ascending: true }).range(from, to);
+  });
+  if (error) return [];
 
   const propertyIds = Array.from(
     new Set(

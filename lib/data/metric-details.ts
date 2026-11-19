@@ -1,6 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildAudienceScopeFilter } from "./audience-scope-filter";
+import { reachOf } from "./post-metrics";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import type { Platform } from "@/lib/types/post";
 
 /**
@@ -172,6 +174,7 @@ interface PostRow {
   category: string | null;
   group_id: string | null;
   metrics: Record<string, unknown> | null;
+  media_type: string | null;
 }
 
 interface ParsedMetrics {
@@ -192,9 +195,12 @@ function readNum(v: unknown): number {
   return 0;
 }
 
-function parseMetrics(m: unknown): ParsedMetrics {
+// Reach uses the shared video-aware reachOf() so the drilldown matches the
+// KPI strip and the weekly recap email.
+function parseMetrics(row: PostRow): ParsedMetrics {
+  const m = row.metrics;
   const obj = (m && typeof m === "object" ? m : {}) as Record<string, unknown>;
-  const reach = readNum(obj.reach);
+  const reach = reachOf({ metrics: m, media_type: row.media_type, platform: row.platform });
   const likes = readNum(obj.likes);
   const comments = readNum(obj.comments);
   const shares = readNum(obj.shares);
@@ -249,23 +255,28 @@ async function fetchWindowPosts(
     if (allowedGroupIds.length === 0) return [];
   }
 
-  let query = supabase
-    .from("posts")
-    .select(
-      "id, posted_at, platform, caption, thumbnail_url, media_url, permalink, category, group_id, metrics",
-    )
-    .gte("posted_at", cutoffIso);
-  if (allowedGroupIds) query = query.in("group_id", allowedGroupIds);
-
-  const { data, error } = await query;
-  if (error || !data) return [];
-  return data as PostRow[];
+  // Paged past the 1,000-row PostgREST cap (see fetchAllRows).
+  const { data, error } = await fetchAllRows<PostRow>(
+    "metric-details/posts",
+    (from, to) => {
+      let q = supabase
+        .from("posts")
+        .select(
+          "id, posted_at, platform, caption, thumbnail_url, media_url, permalink, category, group_id, metrics, media_type",
+        )
+        .gte("posted_at", cutoffIso);
+      if (allowedGroupIds) q = q.in("group_id", allowedGroupIds);
+      return q.order("id", { ascending: true }).range(from, to);
+    },
+  );
+  if (error) return [];
+  return data;
 }
 
 function topPosts(rows: PostRow[], by: "reach" | "engagement", n = 5): TopPost[] {
   return rows
     .map((r) => {
-      const m = parseMetrics(r.metrics);
+      const m = parseMetrics(r);
       const plat = asPlatform(r.platform) ?? "instagram";
       return {
         id: r.id,
@@ -299,7 +310,7 @@ async function fetchReachDetail(opts: MetricDetailOptions): Promise<ReachDetail>
     if (!entry) continue;
     const plat = asPlatform(r.platform);
     if (!plat) continue;
-    entry[plat] += parseMetrics(r.metrics).reach;
+    entry[plat] += parseMetrics(r).reach;
   }
   const daily: DailyPlatformSplit[] = keys.map((date) => {
     const e = byDay.get(date)!;
@@ -344,7 +355,7 @@ async function fetchEngagementDetail(
     const t = byTypeByDay.get(day);
     const p = byPlatByDay.get(day);
     if (!t || !p) continue;
-    const m = parseMetrics(r.metrics);
+    const m = parseMetrics(r);
     t.likes += m.likes;
     t.comments += m.comments;
     t.shares += m.shares;
@@ -414,7 +425,7 @@ async function fetchEngagementRateDetail(
     const rs = reachByDay.get(day);
     const es = engByDay.get(day);
     if (!rs || !es) continue;
-    const m = parseMetrics(r.metrics);
+    const m = parseMetrics(r);
     rs.total += m.reach;
     es.total += m.engagement;
     const plat = asPlatform(r.platform);

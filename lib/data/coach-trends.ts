@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import type { Platform } from "@/lib/types/post";
 import type { TrendDirection, TrendNote } from "@/lib/types/strategy";
 
@@ -82,12 +83,17 @@ export async function getCoachTrends(opts: {
   const priorEnd = currentStart;
 
   // Pull all posts touching the combined window in a single query.
-  const { data: postsRaw } = await supabase
-    .from("posts")
-    .select("posted_at, platform, category, metrics")
-    .gte("posted_at", priorStart.toISOString());
-
-  const posts = (postsRaw ?? []) as DbPostRow[];
+  // Paged past the 1,000-row PostgREST cap (see fetchAllRows).
+  const { data: posts } = await fetchAllRows<DbPostRow>(
+    "coach-trends/posts",
+    (from, to) =>
+      supabase
+        .from("posts")
+        .select("id, posted_at, platform, category, metrics")
+        .gte("posted_at", priorStart.toISOString())
+        .order("id", { ascending: true })
+        .range(from, to),
+  );
   if (posts.length < 5) return [];
 
   const currentPosts: DbPostRow[] = [];

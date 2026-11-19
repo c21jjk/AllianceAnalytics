@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /**
  * Company-wide rollup numbers used in the seller-facing report's
@@ -138,11 +139,19 @@ async function loadPostWindows(
     const cutoff90Ms = now - 90 * 86_400_000;
     const cutoff365Iso = new Date(now - 365 * 86_400_000).toISOString();
 
-    const { data, error } = await supabase
-      .from("posts")
-      .select("metrics, posted_at")
-      .gte("posted_at", cutoff365Iso);
-    if (error || !data) {
+    // Paged: 365 days is ~1,200 rows, over the 1,000-row PostgREST cap.
+    const { data, error } = await fetchAllRows<{
+      metrics: unknown;
+      posted_at: string | null;
+    }>("company-rollup/posts", (from, to) =>
+      supabase
+        .from("posts")
+        .select("id, metrics, posted_at")
+        .gte("posted_at", cutoff365Iso)
+        .order("id", { ascending: true })
+        .range(from, to),
+    );
+    if (error) {
       const empty: WindowStats = { posts: 0, reach: 0 };
       return { window_30d: empty, window_90d: empty, window_365d: empty };
     }

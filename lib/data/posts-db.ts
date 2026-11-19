@@ -1,6 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildAudienceScopeFilter } from "./audience-scope-filter";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { reachOf } from "./post-metrics";
 import type {
   AccountHealth,
   Platform,
@@ -380,10 +382,20 @@ export async function fetchAccountHealth(): Promise<AccountHealth[]> {
   // "the sync touched something" even when the function later times out —
   // a more honest signal than api_credentials.last_validated_at (which only
   // updates on a fully-clean run).
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("platform, posted_at, last_synced_at")
-    .gte("last_synced_at", cutoff);
+  // Paged: ~900 rows touched per 30 days and climbing toward the
+  // 1,000-row PostgREST cap (see fetchAllRows).
+  const { data: posts } = await fetchAllRows<{
+    platform: string;
+    posted_at: string | null;
+    last_synced_at: string | null;
+  }>("account-health/posts", (from, to) =>
+    supabase
+      .from("posts")
+      .select("id, platform, posted_at, last_synced_at")
+      .gte("last_synced_at", cutoff)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
   const countMap: Record<Platform, number> = {
     facebook: 0,
     instagram: 0,
@@ -757,18 +769,32 @@ export async function fetchCompanyAnalytics(opts: {
       if (allowedGroupIds.length === 0) return EMPTY_ANALYTICS;
     }
 
-    let query = supabase
-      .from("posts")
-      .select("id, posted_at, group_id, caption, platform, metrics, office_id")
-      .gte("posted_at", cutoffPrev.toISOString());
-    if (allowedGroupIds) {
-      query = query.in("group_id", allowedGroupIds);
-    }
-    const { data, error } = await query;
-    if (error || !data) return EMPTY_ANALYTICS;
+    // Paged: the current + prior window (YTD = ~1,700 rows) exceeds the
+    // 1,000-row PostgREST cap, which used to drop rows silently.
+    type Row = {
+      id: string;
+      posted_at: string | null;
+      group_id: string | null;
+      caption: string | null;
+      platform: string;
+      metrics: Record<string, unknown> | null;
+      office_id: string | null;
+      media_type: string | null;
+    };
+    const { data, error } = await fetchAllRows<Row>(
+      "company-analytics/posts",
+      (from, to) => {
+        let q = supabase
+          .from("posts")
+          .select("id, posted_at, group_id, caption, platform, metrics, office_id, media_type")
+          .gte("posted_at", cutoffPrev.toISOString());
+        if (allowedGroupIds) q = q.in("group_id", allowedGroupIds);
+        return q.order("id", { ascending: true }).range(from, to);
+      },
+    );
+    if (error) return EMPTY_ANALYTICS;
 
     const cutoffNowMs = cutoffNow.getTime();
-    type Row = (typeof data)[number];
     const currentPosts: Row[] = [];
     const priorPosts: Row[] = [];
     for (const p of data) {
@@ -778,9 +804,11 @@ export async function fetchCompanyAnalytics(opts: {
       else priorPosts.push(p);
     }
 
-    function readMetrics(m: unknown): { reach: number; eng: number } {
-      const obj = (m && typeof m === "object" ? m : {}) as Record<string, unknown>;
-      const reach = Number(obj.reach ?? 0) || 0;
+    // Reach uses the shared video-aware reachOf() (plays for Reels/video/
+    // TikTok) so this strip matches the weekly recap email.
+    function readMetrics(p: Row): { reach: number; eng: number } {
+      const obj = (p.metrics && typeof p.metrics === "object" ? p.metrics : {}) as Record<string, unknown>;
+      const reach = reachOf({ metrics: p.metrics, media_type: p.media_type, platform: p.platform });
       const eng =
         (Number(obj.likes ?? 0) || 0) +
         (Number(obj.comments ?? 0) || 0) +
@@ -793,7 +821,7 @@ export async function fetchCompanyAnalytics(opts: {
       let reach = 0;
       let eng = 0;
       for (const p of rows) {
-        const m = readMetrics(p.metrics);
+        const m = readMetrics(p);
         reach += m.reach;
         eng += m.eng;
       }
@@ -817,7 +845,7 @@ export async function fetchCompanyAnalytics(opts: {
       const day = new Date(p.posted_at!).toISOString().slice(0, 10);
       const entry = dayMap.get(day);
       if (entry) {
-        const m = readMetrics(p.metrics);
+        const m = readMetrics(p);
         entry.reach += m.reach;
         entry.engagement += m.eng;
       }
@@ -838,7 +866,7 @@ export async function fetchCompanyAnalytics(opts: {
     for (const p of currentPosts) {
       const plat = p.platform as Platform;
       if (plat !== "facebook" && plat !== "instagram" && plat !== "tiktok") continue;
-      const m = readMetrics(p.metrics);
+      const m = readMetrics(p);
       platformAcc[plat].reach += m.reach;
       platformAcc[plat].eng += m.eng;
       platformAcc[plat].count += 1;
