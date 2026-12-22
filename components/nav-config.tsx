@@ -13,14 +13,6 @@ const ICON: Record<string, ReactNode> = {
         h("path", { key: "mountain", d: "M3.5 16l4.5-4.5 3.5 3.5 3-3 6 6", ...STROKE, strokeLinejoin: "round" }),
         h("circle", { key: "sun", cx: "16", cy: "8.5", r: "1.6", ...STROKE }),
     ]),
-    coach: h(
-        "svg",
-        { ...SVG_PROPS, fill: "currentColor" },
-        [
-            h("path", { key: "spark1", d: "M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4L12 3z" }),
-            h("path", { key: "spark2", opacity: "0.55", d: "M19 14l.7 1.8L21 16l-1.3.6L19 18l-.7-1.4L17 16l1.3-.5L19 14zM5 16l.5 1.3L7 18l-1.5.4L5 20l-.5-1.6L3 18l1.5-.4L5 16z" }),
-        ],
-    ),
     reports: h("svg", SVG_PROPS, [h("path", { key: "p1", d: "M6 3.5h9l4 4V20a.5.5 0 01-.5.5H6a.5.5 0 01-.5-.5V4a.5.5 0 01.5-.5z", ...STROKE, strokeLinejoin: "round" }), h("path", { key: "p2", d: "M14.5 3.5V8h4M9 13h6M9 17h4", ...STROKE, strokeLinecap: "round" })]),
     stories: h("svg", SVG_PROPS, [
         h("path", { key: "book", d: "M4 5.5A1.5 1.5 0 015.5 4H11v15.5a1 1 0 00-1-1H4v-13z", ...STROKE, strokeLinejoin: "round" }),
@@ -71,7 +63,6 @@ export function getNavItems(role: "admin" | "user"): NavItem[] {
         { href: "/post-builder", label: "Post Builder", icon: ICON.postBuilder },
         { href: "/saved-posts", label: "Posts", icon: ICON.posts },
         { href: "/reports", label: "Reports", icon: ICON.reports },
-        { href: "/coach", label: "Coach", icon: ICON.coach },
         // 2026-09-19 (John): "Under admin, I'd like to see a 'Users' tab. Want
         // to see whoss logged in and last activity." Admin-only.
         { href: "/users", label: "Users", icon: ICON.users, adminOnly: true },

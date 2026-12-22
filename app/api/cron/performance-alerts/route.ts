@@ -136,7 +136,7 @@ export async function GET(request: Request) {
     const result = await notifyAdmins({
       type: "performance",
       title: `${platform} post is taking off 📈`,
-      body: `${fmt(c.reach)} reach — ${multiple}× the 30-day average. ${snippet}`,
+      body: `${fmt(c.reach)} views, ${multiple}× the 30-day average. ${snippet}`,
       url: c.row.permalink || `/posts/${c.row.id}`,
       tag: `perf-${c.row.id}`,
       metadata: {

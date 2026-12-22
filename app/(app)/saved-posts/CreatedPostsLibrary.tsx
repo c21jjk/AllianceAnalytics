@@ -687,6 +687,7 @@ function StatusBadge({ post }: { post: CreatedPostRow }) {
 }
 
 function fmtFormat(f: CreatedPostRow["format"]): string {
+  if (f === "portrait_4x5") return "Feed 1080×1350";
   if (f === "square_1x1") return "Square 1080×1080";
   return "9:16";
 }

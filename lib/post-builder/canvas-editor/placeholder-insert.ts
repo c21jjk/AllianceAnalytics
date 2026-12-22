@@ -59,6 +59,8 @@ export const PLACEHOLDER_GROUPS: readonly PlaceholderGroup[] = [
       { field: "beds_labeled", label: "Bedrooms", kind: "text" },
       { field: "baths_labeled", label: "Bathrooms", kind: "text" },
       { field: "square_feet", label: "Square Ft", kind: "text" },
+      { field: "specs_line", label: "Beds, Baths, Sq Ft", kind: "text" },
+      { field: "price_reduced_line", label: "Price Reduced From", kind: "text" },
       { field: "property_type", label: "Property Type", kind: "text" },
       { field: "mls_number", label: "MLS #", kind: "text" },
       { field: "tagline", label: "Tagline", kind: "text" },

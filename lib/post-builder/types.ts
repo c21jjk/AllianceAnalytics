@@ -19,12 +19,14 @@ export type PostType =
 // Legacy generated_posts rows with format='square_1x1' keep their column
 // value (it's just text in the DB) and their already-rendered PNG, but no
 // new code path can produce square output.
-// 2026-05-24 — square_1x1 is the default feed format. story_9x16 is for
-// Stories and Reels. portrait_4x5 was retired in the same purge; all
-// generated_posts rows that previously stored 'portrait_4x5' were
-// migrated to 'square_1x1' in the DB. New code must NOT reintroduce
-// portrait_4x5 as a valid format.
-export type PostFormat = "square_1x1" | "story_9x16";
+// 2026-12-22 (John) — portrait_4x5 is the feed format. story_9x16 is for
+// Stories and the opening frame of Reels. square_1x1 was the feed format from
+// 2026-05-24 until then; it stays so saved square posts keep opening and
+// rendering, but new posts do not use it.
+export type PostFormat = "portrait_4x5" | "square_1x1" | "story_9x16";
+
+/** The format every new feed post is made in. */
+export const FEED_FORMAT: PostFormat = "portrait_4x5";
 
 /**
  * Variant identifier. Active single-photo variants: v1 (Hero Editorial),
@@ -64,6 +66,8 @@ export interface PostBuilderListing {
   list_price: number | null;
   /** Used by Just Sold templates. May be null. */
   close_price?: number | null;
+  /** Price before the latest reduction, from listing_price_changes. */
+  previous_price?: number | null;
   bedrooms: number | null;
   bathrooms_full: number | null;
   bathrooms_half: number | null;
@@ -584,6 +588,16 @@ export function multiEventKindFromTemplateId(
     if (templateId.startsWith(prefix)) return kind as RoundupType;
   }
   return null;
+}
+
+/**
+ * Open house events made before 2026-12-22 have a text-only list as their hero
+ * image, which is a preview and is not published. The 4:5 photo cover is
+ * slide 1, like every other roundup cover.
+ */
+export function heroIsPreviewOnly(templateId: string | null | undefined): boolean {
+  const prefix = MULTI_EVENT_PREFIX.open_house;
+  return !!templateId?.startsWith(prefix) && templateId !== `${prefix}portrait`;
 }
 
 /** True when the template_id marks a multi-slide event row (multi-OH or a

@@ -766,7 +766,7 @@ function MarketingSnapshot({
         <StatTile
           icon={<PeopleGlyph />}
           value={formatCompactNumber(totals.reach)}
-          label="People Reached"
+          label="Social Media Views"
         />
         <StatTile
           icon={<PencilGlyph />}
@@ -776,7 +776,7 @@ function MarketingSnapshot({
         <StatTile
           icon={<TrendGlyph />}
           value={formatCompactNumber(topPostReach)}
-          label="Top Post Reach"
+          label="Top Post Views"
         />
       </div>
     </section>
@@ -1255,8 +1255,8 @@ function CampaignPlatformRow({
         </span>
         <span style={{ fontSize: 12, color: INK_MUTED, marginLeft: 8 }}>
           {variant.reach_reported
-            ? `${formatNumber(variant.reach)} reach`
-            : "reach not reported by FB"}
+            ? `${formatNumber(variant.reach)} views`
+            : "views not reported by FB"}
         </span>
         <span style={{ fontSize: 12, color: INK_MUTED }}>
           · {formatNumber(variant.engagements)} engagements
@@ -1354,11 +1354,11 @@ function buildSummaryParagraph(
   topReach: number,
 ): string {
   if (totals.post_count === 0) {
-    return "Your home is queued up for the Alliance social media campaign. Reach and engagement stats will appear here as soon as Facebook, Instagram, and TikTok posts go live.";
+    return "Your home is queued up for the Alliance social media campaign. View and engagement stats will appear here as soon as Facebook, Instagram, and TikTok posts go live.";
   }
   const reachLabel = formatNumber(totals.reach);
   const topLabel = formatNumber(topReach);
-  return `Your home is gaining meaningful visibility across Facebook, Instagram, and TikTok. Since launch, the campaign has reached ${reachLabel} people. The strongest post reached ${topLabel} people, showing solid exposure beyond standard MLS visibility.`;
+  return `Your home is gaining meaningful visibility across Facebook, Instagram, and TikTok. Since launch, the campaign has earned ${reachLabel} views. The strongest post earned ${topLabel} views, showing solid exposure beyond standard MLS visibility.`;
 }
 
 /* ----------------------------------------------------------------------- *
@@ -1420,7 +1420,7 @@ function PlatformPerformance({ stats }: { stats: PlatformStat[] }) {
                     <div
                       style={{ fontSize: 11, color: INK_MUTED, marginTop: 4 }}
                     >
-                      {s.unreported > 0 ? "reach · video posts" : "reach"}
+                      {s.unreported > 0 ? "views · video posts" : "views"}
                     </div>
                   </>
                 )}
@@ -1509,7 +1509,7 @@ function AllianceAdvantage({
                 lineHeight: 1.45,
               }}
             >
-              People reached across active listings in the last year
+              Views across Alliance social media in the last year
             </div>
           </div>
 

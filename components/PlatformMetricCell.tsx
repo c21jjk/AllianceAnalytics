@@ -28,10 +28,10 @@ const HEADER: Record<Platform | "total", string> = {
 };
 
 const PRIMARY_LABEL: Record<Platform | "total", string> = {
-  facebook: "Reach",
-  instagram: "Reach",
-  tiktok: "Plays",
-  total: "Reach",
+  facebook: "Views",
+  instagram: "Views",
+  tiktok: "Views",
+  total: "Views",
 };
 
 /**
@@ -66,7 +66,7 @@ export default function PlatformMetricCell({
           {formatCompactNumber(totalReach ?? 0)}
         </div>
         <div className="text-[11px] text-neutral-600 tabular-nums">
-          {formatCompactNumber(totalEngagements ?? 0)} engagements
+          views · {formatCompactNumber(totalEngagements ?? 0)} engagements
           {engagementRate !== undefined && engagementRate > 0 ? (
             <span className="text-neutral-400">
               {" "}
@@ -130,7 +130,7 @@ export default function PlatformMetricCell({
       {reachUnavailable ? (
         <div
           className="text-lg font-semibold text-neutral-400 leading-tight cursor-help"
-          title="Meta no longer reports reach for Facebook photo posts (API change, June 2026). Engagements below are still tracked."
+          title="Facebook has not reported views for this post. Engagements below are still tracked."
         >
           n/a
         </div>
@@ -140,7 +140,7 @@ export default function PlatformMetricCell({
       </div>
       )}
       <div className="text-[11px] text-neutral-500 tabular-nums">
-        {formatCompactNumber(engagements)} {PRIMARY_LABEL[platform] === "Plays" ? "engagements" : "engagements"}
+        {PRIMARY_LABEL[platform].toLowerCase()} · {formatCompactNumber(engagements)} engagements
       </div>
     </div>
   );

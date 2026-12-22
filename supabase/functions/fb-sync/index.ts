@@ -229,14 +229,14 @@ export async function syncFacebook(): Promise<SyncResult> {
       console.error("fb-sync: follower count fetch failed:", e);
     }
 
-    // ── Priority backfill: video posts missing reach OR plays ──────────────
+    // ── Priority backfill: video posts missing plays ──────────────
     // why: aged-out posts fall out of the time-budgeted feed walk and froze at
     // their day-one numbers (or null reach after the deprecation). This pass
     // patches reach + plays straight from the video node for the stalest
     // offenders first. Bounded per run; the rest catch up on later ticks.
     try {
-      // Pull stalest video posts first, then filter in JS for a missing reach
-      // OR plays field (avoids brittle PostgREST json-arrow .or() filters).
+      // Pull stalest video posts first, then filter in JS for a missing
+      // plays field (avoids brittle PostgREST json-arrow .or() filters).
       const { data: videoRows } = await client
         .from("posts")
         .select("id, platform_post_id, permalink, metrics, last_synced_at")
@@ -248,7 +248,10 @@ export async function syncFacebook(): Promise<SyncResult> {
       const candidates = (videoRows ?? [])
         .filter((r) => {
           const m = (r.metrics as Record<string, number>) ?? {};
-          return m.reach == null || m.plays == null;
+          // Only a missing play count is repairable. Meta no longer returns
+          // reach for video, so testing reach re-patched the same posts on
+          // every run and burned a quarter of the time budget.
+          return m.plays == null;
         })
         .slice(0, BACKFILL_CAP_PER_RUN);
       let patched = 0;
@@ -432,7 +435,7 @@ export async function syncFacebook(): Promise<SyncResult> {
           // with "(#100) must be a valid insights metric".
           try {
             const mv = await fbFetch<FbInsightsResponse>(
-              `/${fb.id}/insights?metric=post_total_media_view_unique`,
+              `/${fb.id}/insights?metric=post_media_view,post_total_media_view_unique`,
               token,
             );
             const lifetime = mv.data.find(
@@ -443,6 +446,14 @@ export async function syncFacebook(): Promise<SyncResult> {
             const v = lifetime?.values?.[0]?.value;
             if (typeof v === "number" && v >= 0) {
               metrics.reach = v;
+            }
+            // 2026-12-22: total views (repeats included). Stored as
+            // impressions, the same field IG `views` lands in.
+            const views = mv.data.find(
+              (m) => m.name === "post_media_view" && m.period === "lifetime",
+            )?.values?.[0]?.value;
+            if (typeof views === "number" && views >= 0) {
+              metrics.impressions = views;
             }
           } catch (_e) {
             // non-fatal — older posts may predate the metric; the UI shows

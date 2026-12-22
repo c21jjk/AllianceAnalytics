@@ -46,20 +46,6 @@ export interface PlatformPosting {
   posted_at?: string | null;
 }
 
-export type AiInsightTone = "info" | "success" | "warning" | "quiet";
-
-export interface AiInsight {
-  tone: AiInsightTone;
-  /** Bold first phrase, ~6-10 words. */
-  headline: string;
-  /** Explanatory body, ~15-30 words. */
-  body: string;
-  /** e.g. "Boost on IG" — optional CTA label. */
-  action_label?: string;
-  /** For now use "#" — Track E will wire deep links. */
-  action_href?: string;
-}
-
 /** Audience attribution kind for a campaign. */
 export type AudienceScopeKind = "company" | "division" | "office";
 
@@ -109,5 +95,4 @@ export interface PostGroup {
   engagement_rate: number;
   /** Days since posted_date — used by the "Generate report" gate. */
   days_old: number;
-  ai_insight?: AiInsight;
 }

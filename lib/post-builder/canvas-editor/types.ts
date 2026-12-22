@@ -69,11 +69,8 @@ export type { PostFormat, PostType, PostVariant };
 export const PLATFORM_DIMENSIONS: Readonly<
   Record<PostFormat, Readonly<{ width: number; height: number }>>
 > = {
+  portrait_4x5: { width: 1080, height: 1350 },
   square_1x1: { width: 1080, height: 1080 },
-  // why: portrait_4x5 still listed here so existing (pre-2026-05-24) saved
-  // posts that carry format='portrait_4x5' in their layer_tree continue to
-  // open. New posts use square_1x1. Removed once we confirm zero live
-  // portrait_4x5 references remain.
   story_9x16: { width: 1080, height: 1920 },
 } as const;
 
@@ -117,6 +114,8 @@ export type TextBoundField =
   | "beds_labeled" // "4 Bedrooms" (spelled out, singular at 1)
   | "baths_labeled" // "3 Bathrooms" (spelled out; half-baths → "2.5 Bathrooms")
   | "square_feet" // "2,144 Sq Ft"
+  | "specs_line" // "3 beds, 2 baths, 1,191 sq ft" (skips whatever is missing)
+  | "price_reduced_line" // "Price reduced from $949,900", or "Price reduced" when unknown
   | "property_type" // "Single Family", "Condo", etc.
   | "mls_number" // "607680"
   | "tagline" // marketing line (auto-generated upstream, see captions.ts)
@@ -641,6 +640,8 @@ export interface MLSListingPayload {
   priceList: number | null;
   /** Sold/closed price (Just Sold templates only). Null on active listings. */
   priceClose: number | null;
+  /** Price before the latest reduction. Null when we never saw one. */
+  pricePrevious?: number | null;
 
   // --- address ---
   /** Just the street line. "117 E Maple Ave" — NOT including city/state. */
@@ -1019,6 +1020,14 @@ export interface CanvasEditorProps {
    * editor and shown as a non-blocking error toast.
    */
   onSave: (result: CanvasExportResult) => Promise<void> | void;
+  /**
+   * The published template library for the Templates panel. The tab is hidden
+   * when empty, which is what the Template Builder wants: swapping designs
+   * while authoring would save one template's design over another's.
+   */
+  availableTemplates?: readonly CanvasTemplateSchema[];
+  /** Preview image per template id, for the Templates panel cards. */
+  templatePreviewUrlById?: Readonly<Record<string, string>>;
   /** When provided, the editor renders an "X" close button in its header. */
   onClose?: () => void;
   /**

@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getPreviousPrices } from "@/lib/data/previous-prices";
 import type { PostBuilderListing, PostType } from "./types";
 import type { PostBuilderListingWithOH } from "./listing-html-utils";
 
@@ -160,6 +161,11 @@ export async function fetchListingsForPostBuilder(
   // type because it costs a single round trip and callers shouldn't have to
   // opt in to knowing which office a listing belongs to.
   await attachOfficeMeta(supabase, rows, listings);
+
+  if (opts.post_type === "price_reduction") {
+    const before = await getPreviousPrices(listings.map((l) => l.id));
+    for (const l of listings) l.previous_price = before.get(l.id) ?? null;
+  }
 
   // Open House: filter to listings with an upcoming open_houses row, and
   // attach the soonest one's start_at + end_at.

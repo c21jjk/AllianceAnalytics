@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildAudienceScopeFilter } from "./audience-scope-filter";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
-import { reachOf } from "./post-metrics";
+import { reachOf, viewsOf } from "./post-metrics";
 import type {
   AccountHealth,
   Platform,
@@ -91,7 +91,7 @@ function readNum(value: unknown): number | undefined {
 
 function flattenMetricsJsonb(json: Record<string, unknown> | null): PostMetrics {
   const m = json ?? {};
-  const reach = readNum(m.reach) ?? readNum(m.impressions) ?? readNum(m.views) ?? 0;
+  const reach = viewsOf(m);
   const impressions = readNum(m.impressions) ?? readNum(m.views) ?? reach;
   const likes = readNum(m.likes) ?? 0;
   const comments = readNum(m.comments) ?? 0;
@@ -194,7 +194,7 @@ function rowToPost(
       .sort((a, b) => a.captured_date.localeCompare(b.captured_date))
       .map((d) => ({
         date: d.captured_date,
-        reach: d.reach ?? d.impressions ?? 0,
+        reach: Math.max(d.reach ?? 0, d.impressions ?? 0),
         engagements:
           (d.likes ?? 0) + (d.comments ?? 0) + (d.shares ?? 0) + (d.saves ?? 0),
       })),
@@ -804,8 +804,7 @@ export async function fetchCompanyAnalytics(opts: {
       else priorPosts.push(p);
     }
 
-    // Reach uses the shared video-aware reachOf() (plays for Reels/video/
-    // TikTok) so this strip matches the weekly recap email.
+    // Views via the shared reachOf() so this strip matches the weekly recap.
     function readMetrics(p: Row): { reach: number; eng: number } {
       const obj = (p.metrics && typeof p.metrics === "object" ? p.metrics : {}) as Record<string, unknown>;
       const reach = reachOf({ metrics: p.metrics, media_type: p.media_type, platform: p.platform });

@@ -36,7 +36,7 @@ import type {
 
 /**
  * Office market profile slice — same fields the AI insight pipeline already
- * passes around (see lib/ai/insight.ts buildOfficeContext). Optional because
+ * passes around. Optional because
  * Magic Design can still function from the listing fields alone, but
  * recommendations get noticeably sharper with this attached.
  */
@@ -76,7 +76,7 @@ export interface MagicDesignRecommendation {
   post_type: PostType;
   /** Recommended variant — one of v1/v2/v3/v6/v7/v8. (Retired v4/v5 are not chosen.) */
   variant: PostVariant;
-  /** Recommended format — typically square_1x1 (1080×1080 — Alliance default) unless context suggests Story. */
+  /** Recommended format — typically portrait_4x5 (Alliance default) unless context suggests Story. */
   format: PostFormat;
   /** Index into availablePhotos[] for the recommended hero photo. */
   hero_photo_index: number;
@@ -118,7 +118,7 @@ const POST_TYPES: readonly PostType[] = [
 ];
 
 const POST_FORMATS: readonly PostFormat[] = [
-  "square_1x1",
+  "portrait_4x5",
   "story_9x16",
 ];
 
@@ -148,10 +148,10 @@ POST TYPES YOU CAN PICK FROM
 Pick the post_type that ACTUALLY APPLIES based on the listing's status and metadata. Don't recommend just_sold for an active listing.
 
 FORMATS YOU CAN PICK FROM
-- square_1x1 (1080×1080) — IG feed DEFAULT. Equal width and height; matches Alliance's brand standard for all feed posts (2026-05-24).
+- portrait_4x5 (1080×1350) — feed DEFAULT for every Alliance post.
 - story_9x16 (1080×1920) — IG / FB Stories + TikTok. Pick when the intent is short-lived buzz or vertical-first audience.
 
-DEFAULT TO square_1x1 unless something in the listing context suggests otherwise (e.g., a vertical architectural photo would benefit from story_9x16).
+DEFAULT TO portrait_4x5 unless something in the listing context suggests otherwise (e.g., a vertical architectural photo would benefit from story_9x16).
 
 CAPTION RULES
 - 80-150 chars max. IG/FB cut at ~125; the hook must land in the first 30 chars.
@@ -179,7 +179,7 @@ Return strict JSON only — NO prose, NO markdown:
 {
   "post_type": "just_listed" | "just_sold" | "under_contract" | "open_house" | "price_reduction",
   "variant": "v1" | "v2" | "v3" | "v6" | "v7" | "v8",
-  "format": "square_1x1" | "story_9x16",
+  "format": "portrait_4x5" | "story_9x16",
   "hero_photo_index": number,
   "caption": string,
   "hashtags": string[],
@@ -322,7 +322,7 @@ function buildUserPrompt(input: MagicDesignInput): string {
 /**
  * Strict JSON extraction — Sonnet sometimes wraps output in ```json fences
  * or adds a leading sentence even with explicit instructions. Mirrors the
- * extractJson() helper in lib/ai/insight.ts so behavior stays consistent
+ * original extractJson() helper so behavior stays consistent
  * across AI-powered features.
  */
 function extractJson(raw: string): unknown | null {

@@ -182,6 +182,7 @@ export default async function PostBuilderPage({
     PostFormat,
     { display_name: string; description: string; aspect: string }
   > = {
+    portrait_4x5: formatDisplayMeta("portrait_4x5"),
     square_1x1: formatDisplayMeta("square_1x1"),
     story_9x16: formatDisplayMeta("story_9x16"),
   };
@@ -320,10 +321,8 @@ export default async function PostBuilderPage({
     <div>
       {!isMultiOHResume ? (
         <PageHeader
-          eyebrow={`${totalEligible} eligible listings · ${Object.keys(dbTemplateDefsById).length} Template Builder templates · square 1080×1080`}
+          eyebrow={`${totalEligible} eligible listings`}
           title="Post Builder"
-          description="Pick a post type, listing, and variant. Every post auto-renders in both formats — Square 1080 × 1080 for IG/FB feed, Story 9:16 for Stories/Reels/TikTok — with the MLS hashtag baked in for auto-attribution."
-          phaseTag="Phase 3"
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {/* Part 2 (Phase D, 2026-05-16) — Reel Studio is no longer

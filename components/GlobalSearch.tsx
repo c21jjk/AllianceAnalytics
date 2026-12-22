@@ -350,7 +350,7 @@ export default function GlobalSearch() {
                           <span className="font-semibold text-neutral-800">
                             {formatCompactNumber(r.reach)}
                           </span>{" "}
-                          reach
+                          views
                         </div>
                         <div>
                           <span className="font-semibold text-neutral-800">

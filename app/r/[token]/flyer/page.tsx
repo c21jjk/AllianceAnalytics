@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import { notFound } from "next/navigation";
 import { Barlow } from "next/font/google";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -234,7 +235,7 @@ async function loadFlyerData(token: string): Promise<FlyerData | null> {
     const rows = (postRows ?? []) as DbPostRow[];
     posts = rows.map((row) => {
       const m = row.metrics ?? {};
-      const reach = readNum(m.reach) || readNum(m.impressions);
+      const reach = viewsOf(m);
       const engagements =
         readNum(m.likes) +
         readNum(m.comments) +
@@ -532,7 +533,7 @@ function FlyerView({ data, printMode }: { data: FlyerData; printMode: boolean })
                 letterSpacing: "-0.01em",
               }}
             >
-              people reached
+              views
             </div>
           </div>
 
@@ -645,7 +646,7 @@ function FlyerView({ data, printMode }: { data: FlyerData; printMode: boolean })
             />
             <AllianceStat
               value={formatCompactNumber(companyRollup.window_30d.reach)}
-              label="People reached in the last 30 days"
+              label="Views in the last 30 days"
             />
             <AllianceStat
               value={formatCompactNumber(companyRollup.window_365d.posts)}
@@ -653,7 +654,7 @@ function FlyerView({ data, printMode }: { data: FlyerData; printMode: boolean })
             />
             <AllianceStat
               value={formatCompactNumber(companyRollup.window_365d.reach)}
-              label="People reached in the last 365 days"
+              label="Views in the last 365 days"
             />
           </div>
 
@@ -960,7 +961,7 @@ function PostRow({ post, isLast }: { post: FlyerPost; isLast: boolean }) {
             color: "#737373",
           }}
         >
-          Reach
+          Views
         </div>
       </div>
     </li>

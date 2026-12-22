@@ -12,7 +12,6 @@ import type {
   PropertyRef,
 } from "@/lib/types/post";
 import type {
-  AiInsight,
   PlatformPosting,
   PostGroup,
 } from "@/lib/types/group";
@@ -202,49 +201,6 @@ function daysBetween(isoDate: string, now: Date): number {
   return Math.max(0, Math.floor(ms / 86400_000));
 }
 
-function buildAiInsight(
-  postings: PlatformPosting[],
-  totalReach: number,
-  totalEngagements: number,
-  engagementRate: number,
-): AiInsight {
-  if (engagementRate >= 0.04 && totalReach >= 500) {
-    const top = postings.slice().sort((a, b) => b.reach - a.reach)[0];
-    const topLabel = top ? PLATFORM_LABEL[top.platform] : "this channel";
-    const pct = (engagementRate * 100).toFixed(1);
-    return {
-      tone: "success",
-      headline: "Top performer this week.",
-      body: `Above-average reach with ${pct}% engagement. Worth pinning on ${topLabel}.`,
-      action_label: `Pin on ${topLabel}`,
-      action_href: "#",
-    };
-  }
-  if (postings.length >= 2) {
-    const sorted = postings
-      .filter((p) => p.reach > 0)
-      .sort((a, b) => b.reach - a.reach);
-    if (sorted.length >= 2) {
-      const winner = sorted[0];
-      const loser = sorted[sorted.length - 1];
-      if (loser.reach > 0 && winner.reach >= loser.reach * 5) {
-        const ratio = Math.round(winner.reach / Math.max(1, loser.reach));
-        const projected = Math.round(winner.reach * 0.4);
-        const winnerLabel = PLATFORM_LABEL[winner.platform];
-        const loserLabel = PLATFORM_LABEL[loser.platform];
-        return {
-          tone: "info",
-          headline: `Strong ${winnerLabel} performance, weak ${loserLabel} distribution.`,
-          body: `${ratio}x reach gap suggests boosting on ${loserLabel} could yield ~${projected.toLocaleString()} additional reach for around $40 spend.`,
-          action_label: `Boost on ${loserLabel}`,
-          action_href: "#",
-        };
-      }
-    }
-  }
-  return { tone: "quiet", headline: "", body: "Tracking normal." };
-}
-
 /**
  * Find the parent group for a post id and fetch all member rows. When the
  * post has no group_id, returns just the single row so callers can synthesize
@@ -430,12 +386,6 @@ export async function fetchGroupDetailBundleForPost(
     total_engagements: totalEngagements,
     engagement_rate: engagementRate,
     days_old: daysBetween(postedDate, now),
-    ai_insight: buildAiInsight(
-      postings,
-      totalReach,
-      totalEngagements,
-      engagementRate,
-    ),
   };
 
   // Combined audience: just take the first non-empty audience block.

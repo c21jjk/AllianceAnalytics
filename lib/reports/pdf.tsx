@@ -596,7 +596,7 @@ function IdentityAndPerformancePage({
         <Text style={styles.perfHeroNumber}>
           {formatCompactNumber(k.total_reach)}
         </Text>
-        <Text style={styles.perfHeroLabel}>people reached</Text>
+        <Text style={styles.perfHeroLabel}>views</Text>
       </View>
 
       <Text style={styles.perfBody}>
@@ -675,7 +675,7 @@ function PostRow({
         <Text style={styles.postReachValue}>
           {formatCompactNumber(campaign.total_reach)}
         </Text>
-        <Text style={styles.postReachLabel}>TOTAL REACH</Text>
+        <Text style={styles.postReachLabel}>TOTAL VIEWS</Text>
       </View>
     </View>
   );
@@ -758,7 +758,7 @@ function AlliancePage({
         />
         <AllianceStatCell
           value={formatCompactNumber(w30.reach)}
-          label="People reached in the last 30 days"
+          label="Views in the last 30 days"
         />
         <AllianceStatCell
           value={formatCompactNumber(w365.posts)}
@@ -766,7 +766,7 @@ function AlliancePage({
         />
         <AllianceStatCell
           value={formatCompactNumber(w365.reach)}
-          label="People reached in the last 365 days"
+          label="Views in the last 365 days"
         />
       </View>
 

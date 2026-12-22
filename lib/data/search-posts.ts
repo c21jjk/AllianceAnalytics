@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -187,7 +188,7 @@ export async function searchPosts(
 
     const results: SearchPostResult[] = rows.map((r) => {
       const m = r.metrics ?? {};
-      const reach = readNum(m.reach) || readNum(m.impressions) || 0;
+      const reach = viewsOf(m);
       const engagements =
         readNum(m.likes) +
         readNum(m.comments) +

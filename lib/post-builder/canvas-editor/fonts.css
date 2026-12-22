@@ -64,6 +64,11 @@
  */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=block");
 
+/* The brand font, used by the December 2026 templates. app/layout.tsx loads
+ * Barlow through next/font under a generated family name, which a canvas
+ * cannot reference as "Barlow". */
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=block");
+
 /* ===========================================================================
  * 2026-05-24 EXPANSION — 50 curated Google Fonts + 5 needed for Larissa's
  * post-type recipes (Just Listed / SOLD / Open House). All free, all on

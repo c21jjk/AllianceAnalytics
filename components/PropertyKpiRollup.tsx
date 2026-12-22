@@ -16,7 +16,7 @@ export default function PropertyKpiRollup({
 }: PropertyKpiRollupProps) {
   const tiles = [
     {
-      label: "Total Reach",
+      label: "Total Views",
       value: formatCompactNumber(kpis.total_reach),
     },
     {

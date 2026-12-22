@@ -56,7 +56,7 @@ export default function BoostPlatformPlaceholder({
       {hasPosting ? (
         <dl className="text-[11px] text-neutral-600 space-y-0.5">
           <div className="flex items-center justify-between">
-            <dt>Current reach</dt>
+            <dt>Current views</dt>
             <dd className="font-semibold tabular-nums text-neutral-900">
               {formatCompactNumber(currentReach)}
             </dd>

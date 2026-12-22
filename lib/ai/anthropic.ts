@@ -88,6 +88,6 @@ export async function isAnthropicConfigured(): Promise<boolean> {
 export const ANTHROPIC_MODELS = {
   /** Fast, cheap — used for batch / low-stakes calls. */
   sonnet: "claude-sonnet-4-6",
-  /** Heavyweight coaching — per-post insights and /coach long-form plans. */
+  /** Heavyweight: Studio AI design pipeline. */
   opus: "claude-opus-4-6",
 } as const;

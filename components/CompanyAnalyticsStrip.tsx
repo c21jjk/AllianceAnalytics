@@ -80,7 +80,7 @@ export default function CompanyAnalyticsStrip({
         aria-label={`Company analytics for the last ${days} days`}
       >
         <Tile
-          label="Reach"
+          label="Views"
           value={formatCompactNumber(data.reach)}
           delta={reachDelta}
           deltaLabel="vs prior period"

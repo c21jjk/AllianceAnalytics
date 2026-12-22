@@ -43,10 +43,10 @@ export type FormatSchema = unknown;
  * filters templates by which formats they actually define.
  */
 export interface TemplateSchemaFamily {
-  square_1x1?: FormatSchema | null;
-  // 2026-05-24 — portrait_4x5 retained for legacy template_definitions
-  // rows authored before the format pivot. New templates use square_1x1.
+  /** The feed format (2026-12-22). */
   portrait_4x5?: FormatSchema | null;
+  /** The feed format until December 2026. */
+  square_1x1?: FormatSchema | null;
   story_9x16?: FormatSchema | null;
 }
 
@@ -172,6 +172,7 @@ export function listSupportedFormats(
   schema: TemplateSchemaFamily,
 ): PostFormat[] {
   const out: PostFormat[] = [];
+  if (templateSupportsFormat(schema, "portrait_4x5")) out.push("portrait_4x5");
   if (templateSupportsFormat(schema, "square_1x1")) out.push("square_1x1");
   if (templateSupportsFormat(schema, "story_9x16")) out.push("story_9x16");
   return out;

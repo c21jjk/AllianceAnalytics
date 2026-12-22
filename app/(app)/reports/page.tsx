@@ -102,9 +102,9 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <div className="mt-1 text-sm text-neutral-700 leading-relaxed max-w-3xl">
             Over the past 90 days, Alliance delivered{" "}
             <strong>{rollup90.reports_sent} reports</strong> across{" "}
-            <strong>{rollup90.properties_covered} listings</strong>, reaching{" "}
+            <strong>{rollup90.properties_covered} listings</strong>, earning{" "}
             <strong>
-              {rollup90.total_reach_delivered.toLocaleString()} buyers
+              {rollup90.total_reach_delivered.toLocaleString()} views
             </strong>
             . {Math.round(rollup90.view_rate * 100)}% of sent reports were
             opened by the seller.
@@ -118,8 +118,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             Recent deliveries
           </h2>
           <p className="text-sm text-neutral-500">
-            Every Seller Report sent to a seller, plus pending sends. Email
-            delivery activates once Resend is connected.
+            Every Seller Report sent to a seller, plus pending sends.
           </p>
         </div>
         <RecentDeliveriesTable
@@ -201,7 +200,7 @@ function EmptyReportsCTA() {
           Each report bundles the social media activity for a single listing
           into a branded summary your seller can view in their browser or
           download as a PDF. Once you generate the first one, this dashboard
-          fills in: reports sent, listings covered, total reach delivered, and
+          fills in: reports sent, listings covered, total views delivered, and
           view rate as sellers open the link.
         </p>
         <div className="mt-5">

@@ -23,9 +23,8 @@ import {
  *   7. Office spotlight (if office_id data exists)
  *   8. Agent leaderboard (if agent_name data exists)
  *   9. Listings represented
- *  10. AI takeaway (Claude-generated one-liner; safe fallback)
- *  11. Manager call-to-action
- *  12. Footer
+ *  10. Manager call-to-action
+ *  11. Footer
  *
  * All sections degrade gracefully when their data is missing (empty windows,
  * no office tags, no agents) — the section either hides or shows a friendly
@@ -57,13 +56,12 @@ export interface RenderedWeeklyReport {
 
 export function renderWeeklySocialEmail(
   data: WeeklySocialReportData,
-  aiTakeaway: string,
 ): RenderedWeeklyReport {
-  const subject = `Alliance's social media reach — week of ${data.weekStartLabel}`;
+  const subject = `Alliance's social media views, week of ${data.weekStartLabel}`;
   return {
     subject,
-    html: renderHtml(data, aiTakeaway),
-    text: renderText(data, aiTakeaway),
+    html: renderHtml(data),
+    text: renderText(data),
   };
 }
 
@@ -71,7 +69,7 @@ export function renderWeeklySocialEmail(
 /* HTML                                                                  */
 /* --------------------------------------------------------------------- */
 
-function renderHtml(d: WeeklySocialReportData, aiTakeaway: string): string {
+function renderHtml(d: WeeklySocialReportData): string {
   // Email-safe centering via wrapping table — see office-post-announcement
   // template for the same pattern (Gmail anchors div+margin-auto to the
   // left edge; table align=center is universally honored).
@@ -92,7 +90,6 @@ function renderHtml(d: WeeklySocialReportData, aiTakeaway: string): string {
             <tr><td>${renderOfficeSpotlight(d)}</td></tr>
             <tr><td>${renderAgentLeaderboard(d)}</td></tr>
             <tr><td>${renderListings(d)}</td></tr>
-            <tr><td>${renderInsight(aiTakeaway)}</td></tr>
             <tr><td>${renderManagerCta()}</td></tr>
             <tr><td>${renderFooter()}</td></tr>
           </table>
@@ -128,7 +125,7 @@ function renderBigPictureBanner(d: WeeklySocialReportData): string {
       ${formatNumber(d.ytd.reach)}
     </div>
     <div style="font-size:12px;color:#71717a;margin-top:4px;letter-spacing:0.04em;text-transform:uppercase;">
-      Total reach
+      Total views
     </div>
     <div style="margin-top:14px;font-size:13px;color:${yoy.color};font-weight:600;">
       ${escapeHtml(compareLabel)}
@@ -149,7 +146,7 @@ function renderHeadline(d: WeeklySocialReportData): string {
       : `<span style="color:#71717a;">No comparable week last year.</span>`;
   return `<div style="padding:24px 28px;border-bottom:1px solid #f0f0f0;">
     <div style="font-size:11px;color:#71717a;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;">
-      This week's reach
+      This week's views
     </div>
     <div style="font-size:36px;font-weight:700;color:${BRAND_GREY};margin-top:4px;line-height:1;">
       ${formatNumber(d.totals.reach)}
@@ -193,7 +190,7 @@ function platformCell(
       <div style="font-size:22px;font-weight:700;color:${BRAND_GREY};margin-top:10px;line-height:1;">
         ${formatNumber(current.reach)}
       </div>
-      <div style="font-size:11px;color:#71717a;margin-top:4px;">reach</div>
+      <div style="font-size:11px;color:#71717a;margin-top:4px;">views</div>
       <div style="font-size:12px;color:#3f3f46;margin-top:10px;">
         ${current.posts} ${pluralize(current.posts, "post")}
       </div>
@@ -221,7 +218,7 @@ function renderTopCampaigns(d: WeeklySocialReportData): string {
       Top campaigns this week
     </div>
     <div style="font-size:12px;color:#71717a;margin-bottom:14px;">
-      Reach merged across every platform the campaign ran on.
+      Views combined across every platform the campaign ran on.
     </div>
     ${rows}
   </div>`;
@@ -265,7 +262,7 @@ function topCampaignRow(campaign: WeeklyTopCampaign, rank: number): string {
         <div style="display:flex;align-items:baseline;gap:8px;">
           <span style="font-size:11px;letter-spacing:0.05em;color:#71717a;text-transform:uppercase;font-weight:700;">#${rank}</span>
           <span style="font-size:20px;font-weight:700;color:${BRAND_GREY};line-height:1;">${formatNumber(campaign.mergedReach)}</span>
-          <span style="font-size:11px;color:#71717a;">merged reach</span>
+          <span style="font-size:11px;color:#71717a;">total views</span>
         </div>
         <div style="margin-top:6px;">${platformBadges}</div>
         <div style="font-size:13px;color:${BRAND_GREY};margin-top:8px;line-height:1.45;">
@@ -398,7 +395,7 @@ function renderYtd(d: WeeklySocialReportData): string {
     </div>
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
       <tr>
-        ${ytdCell("Reach", d.ytd.reach, d.ytdYoY.reach, reachSplit)}
+        ${ytdCell("Views", d.ytd.reach, d.ytdYoY.reach, reachSplit)}
         ${ytdCell("Posts", d.ytd.posts, d.ytdYoY.posts, postsSplit)}
         ${ytdCell("Listings", d.ytd.listings, d.ytdYoY.listings, null)}
       </tr>
@@ -469,7 +466,7 @@ function renderOfficeSpotlight(d: WeeklySocialReportData): string {
         ${escapeHtml(office.name)}
       </div>
       <div style="font-size:13px;color:#3f3f46;margin-top:8px;">
-        <strong>${formatNumber(office.reach)}</strong> reach · ${office.posts} ${pluralize(office.posts, "post")}
+        <strong>${formatNumber(office.reach)}</strong> views · ${office.posts} ${pluralize(office.posts, "post")}
       </div>
     </div>
   </div>`;
@@ -493,7 +490,7 @@ function agentRow(agent: WeeklyAgentLeader, rank: number): string {
     <span style="font-size:11px;color:#71717a;letter-spacing:0.05em;font-weight:700;width:24px;">#${rank}</span>
     <span style="font-size:14px;color:${BRAND_GREY};font-weight:600;flex:1;">${escapeHtml(agent.display_name)}</span>
     <span style="font-size:13px;color:${BRAND_GREY};font-weight:700;">${formatNumber(agent.reach)}</span>
-    <span style="font-size:11px;color:#71717a;">reach · ${agent.posts}p</span>
+    <span style="font-size:11px;color:#71717a;">views · ${agent.posts}p</span>
   </div>`;
 }
 
@@ -521,17 +518,6 @@ function listingRow(l: WeeklyListingMention): string {
   </div>`;
 }
 
-function renderInsight(line: string): string {
-  return `<div style="padding:20px 28px;border-bottom:1px solid #f0f0f0;background:#fdfaf2;">
-    <div style="font-size:11px;color:#71717a;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">
-      AI takeaway
-    </div>
-    <div style="font-size:13px;color:${BRAND_GREY};line-height:1.5;">
-      ${escapeHtml(line)}
-    </div>
-  </div>`;
-}
-
 function renderManagerCta(): string {
   return `<div style="padding:24px 28px;background:${BRAND_GREY};color:#ffffff;">
     <div style="font-size:11px;color:${BRAND_GOLD};letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">
@@ -539,7 +525,7 @@ function renderManagerCta(): string {
     </div>
     <div style="font-size:14px;color:#ffffff;margin-top:8px;line-height:1.55;">
       When agents engage with each other's posts — likes, shares, comments —
-      Alliance's combined reach multiplies. Forward this to your office team
+      Alliance's combined views multiply. Forward this to your office team
       and ask them to support each other's content. Every interaction makes
       every listing's commercial bigger.
     </div>
@@ -561,17 +547,17 @@ function renderFooter(): string {
 /* Plaintext                                                             */
 /* --------------------------------------------------------------------- */
 
-function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
+function renderText(d: WeeklySocialReportData): string {
   const lines: string[] = [];
   lines.push(`Alliance Social — Weekly Recap`);
   lines.push(`Week of ${d.weekStartLabel}–${d.weekEndLabel}`);
   lines.push(``);
 
   lines.push(`THE BIG PICTURE · ${d.ytdYearLabel} year-to-date`);
-  lines.push(`  ${formatNumber(d.ytd.reach)} reach · ${formatNumber(d.ytd.posts)} posts · ${formatNumber(d.ytd.listings)} listings featured`);
+  lines.push(`  ${formatNumber(d.ytd.reach)} views · ${formatNumber(d.ytd.posts)} posts · ${formatNumber(d.ytd.listings)} listings featured`);
   if (d.ytdYoY.reach > 0) {
     lines.push(
-      `  vs. ${d.ytdYoYYearLabel}: ${formatNumber(d.ytdYoY.reach)} reach (${signedPct(d.ytd.reach, d.ytdYoY.reach)})`,
+      `  vs. ${d.ytdYoYYearLabel}: ${formatNumber(d.ytdYoY.reach)} views (${signedPct(d.ytd.reach, d.ytdYoY.reach)})`,
     );
   } else {
     lines.push(`  vs. ${d.ytdYoYYearLabel}: baseline year (no comparable data)`);
@@ -580,7 +566,7 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
 
   lines.push(`THIS WEEK`);
   lines.push(
-    `  ${formatNumber(d.totals.reach)} reach · ${d.totals.posts} ${pluralize(d.totals.posts, "post")}`,
+    `  ${formatNumber(d.totals.reach)} views · ${d.totals.posts} ${pluralize(d.totals.posts, "post")}`,
   );
   lines.push(
     `  vs. last week: ${formatNumber(d.prevTotals.reach)} (${signedPct(d.totals.reach, d.prevTotals.reach)})`,
@@ -599,20 +585,20 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
     const c = d.byPlatform[p];
     const pr = d.prevByPlatform[p];
     lines.push(
-      `  ${PLATFORM_LABEL[p].padEnd(10)} reach ${formatNumber(c.reach).padStart(8)}  posts ${String(c.posts).padStart(3)}  (${signedPct(c.reach, pr.reach)} WoW)`,
+      `  ${PLATFORM_LABEL[p].padEnd(10)} views ${formatNumber(c.reach).padStart(8)}  posts ${String(c.posts).padStart(3)}  (${signedPct(c.reach, pr.reach)} WoW)`,
     );
   }
   lines.push(``);
 
   if (d.topCampaigns.length > 0) {
-    lines.push(`TOP CAMPAIGNS (merged reach across platforms)`);
+    lines.push(`TOP CAMPAIGNS (total views across platforms)`);
     d.topCampaigns.forEach((c, idx) => {
       const place =
         [c.property_address, c.property_city].filter(Boolean).join(", ") || "—";
       const platformBreakdown = c.platforms
         .map((p) => `${PLATFORM_LABEL[p]} ${formatNumber(c.perPlatform[p]?.reach ?? 0)}`)
         .join(" · ");
-      lines.push(`  ${idx + 1}. ${formatNumber(c.mergedReach)} merged reach`);
+      lines.push(`  ${idx + 1}. ${formatNumber(c.mergedReach)} total views`);
       lines.push(`     ${platformBreakdown}`);
       // Per-platform deep links (when available).
       for (const p of c.platforms) {
@@ -630,7 +616,7 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
 
   lines.push(`YEAR-TO-DATE`);
   lines.push(
-    `  Reach    ${formatNumber(d.ytd.reach).padStart(10)} · prior year ${formatNumber(d.ytdYoY.reach)} (${signedPct(d.ytd.reach, d.ytdYoY.reach)})`,
+    `  Views    ${formatNumber(d.ytd.reach).padStart(10)} · prior year ${formatNumber(d.ytdYoY.reach)} (${signedPct(d.ytd.reach, d.ytdYoY.reach)})`,
   );
   for (const p of ["facebook", "instagram", "tiktok"] as WeeklyPlatform[]) {
     lines.push(
@@ -653,7 +639,7 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
   if (d.officeSpotlight) {
     lines.push(`OFFICE SPOTLIGHT`);
     lines.push(
-      `  ${d.officeSpotlight.name} · ${formatNumber(d.officeSpotlight.reach)} reach · ${d.officeSpotlight.posts} ${pluralize(d.officeSpotlight.posts, "post")}`,
+      `  ${d.officeSpotlight.name} · ${formatNumber(d.officeSpotlight.reach)} views · ${d.officeSpotlight.posts} ${pluralize(d.officeSpotlight.posts, "post")}`,
     );
     lines.push(``);
   }
@@ -662,7 +648,7 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
     lines.push(`AGENT LEADERBOARD`);
     d.agentLeaderboard.forEach((a, idx) => {
       lines.push(
-        `  ${idx + 1}. ${a.display_name} — ${formatNumber(a.reach)} reach (${a.posts} ${pluralize(a.posts, "post")})`,
+        `  ${idx + 1}. ${a.display_name} — ${formatNumber(a.reach)} views (${a.posts} ${pluralize(a.posts, "post")})`,
       );
     });
     lines.push(``);
@@ -680,16 +666,12 @@ function renderText(d: WeeklySocialReportData, aiTakeaway: string): string {
     lines.push(``);
   }
 
-  lines.push(`AI TAKEAWAY`);
-  lines.push(`  ${aiTakeaway}`);
-  lines.push(``);
-
   lines.push(`HOW TO AMPLIFY NEXT WEEK`);
   lines.push(
     `  When agents engage with each other's posts — likes, shares, comments`,
   );
   lines.push(
-    `  — Alliance's combined reach multiplies. Forward this to your office`,
+    `  — Alliance's combined views multiply. Forward this to your office`,
   );
   lines.push(
     `  team and ask them to support each other's content. Every interaction`,

@@ -41,6 +41,7 @@ import {
   Wand2,
 } from "lucide-react";
 import type { TemplateMeta } from "@/lib/template-builder";
+import { FEED_FORMAT } from "@/lib/post-builder/types";
 import type {
   PostFormat,
   PostType,
@@ -76,7 +77,7 @@ const POST_TYPES: Array<{ value: PostType; label: string }> = [
 ];
 
 const FORMATS: Array<{ value: PostFormat; label: string }> = [
-  { value: "square_1x1", label: "Square (feed)" },
+  { value: FEED_FORMAT, label: "Feed 4:5" },
   { value: "story_9x16", label: "Story 9:16" },
 ];
 
@@ -224,7 +225,7 @@ export default function QuickCreateClient({
   const [listing, setListing] = useState<PostBuilderListingWithOH | null>(null);
 
   // -- Step 2: template + format --
-  const [format, setFormat] = useState<PostFormat>("square_1x1");
+  const [format, setFormat] = useState<PostFormat>(FEED_FORMAT);
   const [templates, setTemplates] = useState<TemplateMeta[]>(initialTemplates);
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [templateId, setTemplateId] = useState<string | null>(
@@ -942,7 +943,7 @@ export default function QuickCreateClient({
                           alt=""
                           className={clsx(
                             "w-full object-cover",
-                            format === "story_9x16" ? "aspect-[9/16]" : "aspect-square",
+                            format === "story_9x16" ? "aspect-[9/16]" : "aspect-[4/5]",
                           )}
                           loading="lazy"
                         />
@@ -950,7 +951,7 @@ export default function QuickCreateClient({
                         <div
                           className={clsx(
                             "flex w-full items-center justify-center bg-neutral-100 text-neutral-400",
-                            format === "story_9x16" ? "aspect-[9/16]" : "aspect-square",
+                            format === "story_9x16" ? "aspect-[9/16]" : "aspect-[4/5]",
                           )}
                         >
                           <Sparkles className="h-6 w-6" />
@@ -1137,7 +1138,7 @@ export default function QuickCreateClient({
                       alt="Designed slide"
                       className={clsx(
                         "rounded-xl border border-neutral-200 object-cover shadow-sm",
-                        format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-60 aspect-square",
+                        format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-72 aspect-[4/5]",
                       )}
                     />
                     <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
@@ -1152,7 +1153,7 @@ export default function QuickCreateClient({
                         alt=""
                         className={clsx(
                           "rounded-xl border border-neutral-200 object-cover",
-                          format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-60 aspect-square",
+                          format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-72 aspect-[4/5]",
                         )}
                       />
                       <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">

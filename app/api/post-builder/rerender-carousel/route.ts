@@ -88,7 +88,7 @@ const RERENDER_CONCURRENCY = 1;
 // budget and block the other slides from persisting.
 const SLIDE_RENDER_TIMEOUT_MS = 40_000;
 
-const VALID_FORMATS: readonly PostFormat[] = ["square_1x1", "story_9x16"];
+const VALID_FORMATS: readonly PostFormat[] = ["portrait_4x5", "square_1x1", "story_9x16"];
 
 /** One slide's entry in `generated_posts.additional_images`. */
 interface AdditionalImage {
@@ -208,7 +208,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const rowFormat = VALID_FORMATS.includes(existing.format as PostFormat)
     ? (existing.format as PostFormat)
-    : "square_1x1";
+    : "portrait_4x5";
 
   // 2026-08-19 — which milestone bucket the per-slide templates resolve
   // from. Multi-OH rows carry post_type='open_house' (the historical

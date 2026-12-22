@@ -3459,6 +3459,7 @@ const ALLOWED_CUSTOM_TEMPLATE_POST_TYPES = new Set<PostType>([
   "price_reduction",
 ]);
 const ALLOWED_CUSTOM_TEMPLATE_FORMATS = new Set<PostFormat>([
+  "portrait_4x5",
   "square_1x1",
   "story_9x16",
 ]);
@@ -3856,11 +3857,11 @@ export async function listAllCustomTemplatesAction(): Promise<ListCustomTemplate
     return { ok: false, error: `Query failed: ${error.message}` };
   }
 
-  const FORMAT_KEYS: PostFormat[] = ["square_1x1", "story_9x16"];
+  const FORMAT_KEYS: PostFormat[] = ["portrait_4x5", "square_1x1", "story_9x16"];
   const templates: CustomTemplateSummary[] = (data ?? []).map((row) => {
     const schema = (row.schema ?? {}) as Record<string, unknown>;
     const format =
-      FORMAT_KEYS.find((f) => schema[f] != null) ?? ("square_1x1" as PostFormat);
+      FORMAT_KEYS.find((f) => schema[f] != null) ?? ("portrait_4x5" as PostFormat);
     const body = schema[format];
     const variant =
       body &&

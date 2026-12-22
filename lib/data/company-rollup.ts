@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
@@ -165,7 +166,7 @@ async function loadPostWindows(
 
     for (const row of data) {
       const m = (row.metrics ?? {}) as Record<string, unknown>;
-      const reach = readNum(m.reach) || readNum(m.impressions);
+      const reach = viewsOf(m);
       posts365 += 1;
       reach365 += reach;
       const t = row.posted_at ? new Date(row.posted_at).getTime() : 0;

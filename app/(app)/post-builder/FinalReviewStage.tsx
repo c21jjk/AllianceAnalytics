@@ -110,6 +110,8 @@ export interface FinalReviewStageProps {
    * not), and the OH-only preflight blocks. Ignored in single mode.
    */
   eventKind?: RoundupType;
+  /** False only for open house events made before the 4:5 photo cover. */
+  heroPublishes?: boolean;
   /**
    * Hero image URL.
    *
@@ -728,6 +730,7 @@ function computeSinglePreflight(args: {
 export default function FinalReviewStage({
   mode,
   eventKind = "open_house",
+  heroPublishes = true,
   heroImageUrl,
   carouselSlides,
   slideMetadata,
@@ -868,13 +871,8 @@ export default function FinalReviewStage({
           })
         : computeMultiOhPreflight({
             editedCaptions,
-            // 2026-08-19 — roundup heroes PUBLISH as slide 1, so the IG
-            // 10-image math counts them; the OH event hero never
-            // publishes, so it doesn't.
             slideCount:
-              eventKind === "open_house"
-                ? carouselSlides.length
-                : carouselSlides.length + (heroImageUrl ? 1 : 0),
+              carouselSlides.length + (heroPublishes && heroImageUrl ? 1 : 0),
             slideMetadata,
             listingsByMls,
             nowMs: preflightNowMs,
@@ -884,6 +882,7 @@ export default function FinalReviewStage({
     [
       isSingle,
       eventKind,
+      heroPublishes,
       editedCaptions,
       heroImageUrl,
       carouselSlides.length,
@@ -929,7 +928,7 @@ export default function FinalReviewStage({
           hero card publishes as slide 1, so it's shown large with the
           per-property slides in the strip below. */}
       <div className="card p-4">
-        {isSingle || eventKind !== "open_house" ? (
+        {isSingle || heroPublishes ? (
           <>
             <div className="flex justify-center">
               <div className="w-full max-w-sm rounded-xl overflow-hidden bg-neutral-100 ring-1 ring-neutral-200">

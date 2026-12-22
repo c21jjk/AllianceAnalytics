@@ -2,7 +2,6 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/auth";
 import { loadWeeklySocialReportData } from "@/lib/email/reports/weekly-social-data";
-import { generateWeeklyTakeaway } from "@/lib/email/reports/weekly-social-ai-takeaway";
 import { renderWeeklySocialEmail } from "@/lib/email/reports/weekly-social-template";
 import { getWeeklySocialReportRecipientEmails } from "@/lib/data/email-subscribers";
 
@@ -15,7 +14,7 @@ export const dynamic = "force-dynamic";
  * /settings/preview/weekly-report
  *
  * Admin in-browser preview of the weekly social media report email body.
- * Re-runs the same data fetch + Claude takeaway + template renderer that
+ * Re-runs the same data fetch + template renderer that
  * the Monday cron uses, then iframes the resulting HTML so John can
  * eyeball the email without firing a send to his inbox.
  *
@@ -30,8 +29,7 @@ export default async function WeeklyReportPreviewPage() {
     loadWeeklySocialReportData(new Date()),
     getWeeklySocialReportRecipientEmails(),
   ]);
-  const aiTakeaway = await generateWeeklyTakeaway(data);
-  const { subject, html } = renderWeeklySocialEmail(data, aiTakeaway);
+  const { subject, html } = renderWeeklySocialEmail(data);
 
   return (
     <div className="space-y-6">

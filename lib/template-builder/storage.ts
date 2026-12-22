@@ -607,7 +607,7 @@ export async function setStudioTemplateDefault(
   const def = await getTemplateById(id);
   if (!def) return false;
   if (isDefault) {
-    const format = (["square_1x1", "story_9x16", "portrait_4x5"] as PostFormat[]).find(
+    const format = (["portrait_4x5", "square_1x1", "story_9x16"] as PostFormat[]).find(
       (f) => templateSupportsFormatLocal(def.schema, f),
     );
     if (format) {

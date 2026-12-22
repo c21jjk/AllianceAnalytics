@@ -36,7 +36,7 @@ export const PLATFORMS: PlatformDef[] = [
   {
     platform: "facebook",
     label: "Facebook",
-    description: "Page posts, reach, reactions, and link clicks via Meta Graph API.",
+    description: "Page posts, views, reactions, and link clicks via Meta Graph API.",
     setup_note:
       "Requires a long-lived Page Access Token (derived from a long-lived user token via /me/accounts). For Pages on the New Pages Experience, a System User token from Business Manager works best.",
     fields: [
@@ -71,7 +71,7 @@ export const PLATFORMS: PlatformDef[] = [
     platform: "instagram",
     label: "Instagram",
     description:
-      "Business posts and per-post insights (reach, likes, saves) via the Instagram Graph API.",
+      "Business posts and per-post insights (views, likes, saves) via the Instagram Graph API.",
     setup_note:
       "Requires the Instagram Business account to be linked to the Facebook Page above. Same page_access_token works for both platforms.",
     fields: [
@@ -185,9 +185,9 @@ export const PLATFORMS: PlatformDef[] = [
     platform: "claude",
     label: "Claude",
     description:
-      "Anthropic API key powering AI insights, post coaching, and report narratives.",
+      "Anthropic API key powering AI captions and post design.",
     setup_note:
-      "Generate a key at console.anthropic.com — should be scoped to the Alliance Analytics workspace. Used by /coach and report generation.",
+      "Generate a key at console.anthropic.com — should be scoped to the Alliance Analytics workspace. Used for captions and Studio design.",
     fields: [
       {
         key: "api_key",

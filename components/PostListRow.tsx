@@ -126,7 +126,7 @@ export default function PostListRow({ post }: PostListRowProps) {
           {/* KPI strip + sparkline */}
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-x-4 gap-y-2 items-end">
             <MetricCell
-              label="Reach"
+              label="Views"
               value={formatCompactNumber(post.metrics.reach)}
               icon={<EyeIcon />}
             />
@@ -160,7 +160,7 @@ export default function PostListRow({ post }: PostListRowProps) {
                 values={sparkValues}
                 width={110}
                 height={32}
-                ariaLabel="Reach over the 30 days following this post"
+                ariaLabel="Views over the 30 days following this post"
               />
             </div>
           </div>

@@ -81,14 +81,22 @@ const INSIGHTS_METRICS_BASE = [
   "views",
 ].join(",");
 
-// Video / Reel-only metrics. Calling these on a static image returns a
-// "metric does not support this media product type" error, so we gate on
-// media_type before requesting.
-const INSIGHTS_METRICS_VIDEO = ["plays"].join(",");
+// 2026-12-22: `plays` is gone from the API, and Reels reject `profile_visits`
+// and `follows`, which failed the whole BASE batch and dropped every Reel to
+// the MINIMAL set with no view count. Reels and video now ask for this set.
+const INSIGHTS_METRICS_VIDEO = [
+  "reach",
+  "likes",
+  "comments",
+  "shares",
+  "saved",
+  "total_interactions",
+  "views",
+].join(",");
 
 // Minimal fallback set when the base call fails for any reason — these
 // have been verified working in v21+ for every media type.
-const INSIGHTS_METRICS_MINIMAL = ["reach", "likes", "comments", "shares", "saved"].join(",");
+const INSIGHTS_METRICS_MINIMAL = ["reach", "likes", "comments", "shares", "saved", "views"].join(",");
 
 interface IgMediaListResponse {
   data: { id: string; timestamp?: string }[];
@@ -307,10 +315,12 @@ export async function syncInstagram(): Promise<SyncResult> {
         const postedTs = Math.floor(new Date(detail.timestamp).getTime() / 1000);
         if (postedTs < since) continue;
 
+        const mediaTypeNorm = parseMediaType(detail.media_type, detail.media_product_type);
+        const isVideo = mediaTypeNorm === "video" || mediaTypeNorm === "reel";
         let metrics: NormalizedMetrics = {};
         try {
           const insights = await igFetch<IgInsightsResponse>(
-            `/${mediaId}/insights?metric=${INSIGHTS_METRICS_BASE}`,
+            `/${mediaId}/insights?metric=${isVideo ? INSIGHTS_METRICS_VIDEO : INSIGHTS_METRICS_BASE}`,
             token,
           );
           metrics = flattenInsights(insights);
@@ -332,21 +342,6 @@ export async function syncInstagram(): Promise<SyncResult> {
             // Continue; metrics will be empty for this post
           }
         }
-        // Video-only second call. Failure non-fatal.
-        const mediaTypeNorm = parseMediaType(detail.media_type, detail.media_product_type);
-        if (mediaTypeNorm === "video" || mediaTypeNorm === "reel") {
-          try {
-            const videoInsights = await igFetch<IgInsightsResponse>(
-              `/${mediaId}/insights?metric=${INSIGHTS_METRICS_VIDEO}`,
-              token,
-            );
-            const videoMetrics = flattenInsights(videoInsights);
-            if (videoMetrics.plays !== undefined) metrics.plays = videoMetrics.plays;
-          } catch (_e) {
-            // silent — plays is bonus; base metrics still present
-          }
-        }
-
         // Cache the chosen thumbnail (and media_url for photo posts where it
         // doubles as the displayed image) to Supabase Storage so the URL
         // survives Meta's CDN rotation.

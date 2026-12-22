@@ -2,7 +2,6 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { PlatformPosting, PostGroup } from "@/lib/types/group";
 import type { Platform } from "@/lib/types/post";
-import AiInsightStrip from "./AiInsightStrip";
 import GroupCardActions from "./GroupCardActions";
 import GroupCardMergeButton from "./GroupCardMergeButton";
 import GroupCardSidebar, {
@@ -41,7 +40,7 @@ interface GroupCardProps {
  *
  * Layout (md+):
  *   - 160px hero on the left (clickable, opens InlineVideoModal)
- *   - Center column: date · caption · agent/category chips · 4 metric tiles · AI insight
+ *   - Center column: date · caption · agent/category chips · 4 metric tiles
  *   - 288px right rail: Linkage (multi-MLS + property chips + owner reports),
  *     Attribution (audience scope), Status (tracking pill + promote)
  *
@@ -103,7 +102,7 @@ export default function GroupCard({
           className="pointer-events-auto"
         />
 
-        {/* Center column: caption + chips + metrics + AI insight */}
+        {/* Center column: caption + chips + metrics */}
         <div className="flex-1 min-w-0 flex flex-col gap-3">
           {/* Header row */}
           <div className="flex items-start justify-between gap-3">
@@ -167,19 +166,6 @@ export default function GroupCard({
               engagementRate={group.engagement_rate}
             />
           </div>
-
-          {/* AI insight strip — live coaching from Opus 4.6, scoped to the
-              office market profile + cross-platform siblings + agent/office
-              baselines. The strip handles its own loading skeleton + 30-min
-              client cache, and silently hides if Anthropic isn't configured. */}
-          {primaryPosting ? (
-            <AiInsightStrip
-              postId={primaryPosting.post_id}
-              insight={group.ai_insight}
-            />
-          ) : (
-            <AiInsightStrip insight={group.ai_insight} />
-          )}
         </div>
 
         {/* Right rail — housekeeping (multi-MLS, audience scope, status) */}

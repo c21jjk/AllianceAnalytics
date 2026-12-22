@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildAudienceScopeFilter } from "./audience-scope-filter";
@@ -8,7 +9,6 @@ import type {
   PropertyRef,
 } from "@/lib/types/post";
 import type {
-  AiInsight,
   PlatformPosting,
   PostGroup,
 } from "@/lib/types/group";
@@ -191,13 +191,8 @@ function shortcodeFor(platform: Platform, permalink: string): string | undefined
 function postingFromRow(row: DbPostRow): PlatformPosting {
   const platform = asPlatform(row.platform);
   const m = row.metrics ?? {};
-  // why: video / Reel posts prefer plays (Reel-canonical total incl. replays)
-  // over reach. See post-detail.ts for the full rationale. Must stay in sync.
   const isVideo = row.media_type === "video" || row.media_type === "reel";
-  const reach =
-    platform === "tiktok" || isVideo
-      ? readNum(m.plays) || readNum(m.reach) || readNum(m.impressions)
-      : readNum(m.reach) || readNum(m.impressions) || readNum(m.plays);
+  const reach = viewsOf(m);
   // 2026-07-17 — Meta deprecated reach for non-video FB posts (2026-06-15);
   // the sync stores null there, NOT zero. Flag the distinction so the UI can
   // say "n/a" instead of rendering a fake 0 that reads like a dead post.
@@ -237,58 +232,6 @@ function daysBetween(isoDate: string, now: Date): number {
   if (!Number.isFinite(d)) return 0;
   const ms = now.getTime() - d;
   return Math.max(0, Math.floor(ms / 86400_000));
-}
-
-function buildAiInsight(
-  postings: PlatformPosting[],
-  totalReach: number,
-  totalEngagements: number,
-  engagementRate: number,
-): AiInsight {
-  // Top performer: high engagement rate AND meaningful reach
-  if (engagementRate >= 0.04 && totalReach >= 500) {
-    const top = postings.slice().sort((a, b) => b.reach - a.reach)[0];
-    const topLabel = top ? PLATFORM_LABEL[top.platform] : "this channel";
-    const pct = (engagementRate * 100).toFixed(1);
-    return {
-      tone: "success",
-      headline: "Top performer this week.",
-      body: `Above-average reach with ${pct}% engagement. Worth pinning on ${topLabel}.`,
-      action_label: `Pin on ${topLabel}`,
-      action_href: "#",
-    };
-  }
-
-  // Asymmetric performance across platforms (5x+ gap)
-  if (postings.length >= 2) {
-    const sorted = postings
-      .filter((p) => p.reach > 0)
-      .sort((a, b) => b.reach - a.reach);
-    if (sorted.length >= 2) {
-      const winner = sorted[0];
-      const loser = sorted[sorted.length - 1];
-      if (loser.reach > 0 && winner.reach >= loser.reach * 5) {
-        const ratio = Math.round(winner.reach / Math.max(1, loser.reach));
-        const projected = Math.round(winner.reach * 0.4);
-        const winnerLabel = PLATFORM_LABEL[winner.platform];
-        const loserLabel = PLATFORM_LABEL[loser.platform];
-        return {
-          tone: "info",
-          headline: `Strong ${winnerLabel} performance, weak ${loserLabel} distribution.`,
-          body: `${ratio}x reach gap suggests boosting on ${loserLabel} could yield ~${projected.toLocaleString()} additional reach for around $40 spend.`,
-          action_label: `Boost on ${loserLabel}`,
-          action_href: "#",
-        };
-      }
-    }
-  }
-
-  // Quiet default
-  return {
-    tone: "quiet",
-    headline: "",
-    body: "Tracking normal.",
-  };
 }
 
 interface DbPostRowWithOffice extends DbPostRow {
@@ -614,12 +557,6 @@ export async function getGroupsLastNDays(
           total_engagements: totalEngagements,
           engagement_rate: engagementRate,
           days_old: daysBetween(postedDate, now),
-          ai_insight: buildAiInsight(
-            postings,
-            totalReach,
-            totalEngagements,
-            engagementRate,
-          ),
         };
       })
       .filter((g): g is PostGroup => g !== null);
@@ -672,12 +609,6 @@ export async function getGroupsLastNDays(
         total_engagements: totalEngagements,
         engagement_rate: engagementRate,
         days_old: daysBetween(postedDate, now),
-        ai_insight: buildAiInsight(
-          [posting],
-          totalReach,
-          totalEngagements,
-          engagementRate,
-        ),
       };
     });
 

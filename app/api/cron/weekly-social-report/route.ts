@@ -32,7 +32,7 @@ import { weeklyEmailsPaused, PAUSE_UNTIL_NY } from "@/lib/email/reports/email-pa
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// Resend send + Claude takeaway typically <10s. Budget generously.
+// Resend send typically <10s. Budget generously.
 export const maxDuration = 60;
 
 /**

@@ -62,6 +62,8 @@ export interface CanvasEditorOverlayProps {
    * update to the current row.
    */
   onResize?: CanvasEditorProps["onResize"];
+  availableTemplates?: CanvasEditorProps["availableTemplates"];
+  templatePreviewUrlById?: CanvasEditorProps["templatePreviewUrlById"];
   /**
    * Forwarded to <CanvasEditor carousel>. When present, the editor renders
    * the carousel strip + picker + preview surfaces for managing supporting
@@ -286,6 +288,8 @@ export default function CanvasEditorOverlay(
           isSaving={props.isSaving}
           onTemplateSwitched={props.onTemplateSwitched}
           onResize={props.onResize}
+          availableTemplates={props.availableTemplates}
+          templatePreviewUrlById={props.templatePreviewUrlById}
           carousel={props.carousel}
           isAdmin={props.isAdmin}
           templateAuthoring={props.templateAuthoring}

@@ -313,6 +313,8 @@ export interface ScenePropertiesPanelProps {
 export interface TemplatesPanelProps {
   /** All canvas-editor templates known to the registry. */
   templates: readonly CanvasTemplateSchema[];
+  /** Preview image per template id. Cards without one show a color swatch. */
+  previewUrlById?: Readonly<Record<string, string>>;
   /** ID of the template currently loaded in the editor — drives the "Current" badge. */
   currentTemplateId: string;
   /**

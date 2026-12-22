@@ -32,6 +32,7 @@ import { buildAllPlaceholderTemplates } from "./placeholder-factory";
 import { buildJustListedSquareTemplate } from "./just-listed-square";
 import { buildJustSoldSquareTemplate } from "./just-sold-square";
 import { buildOpenHouseSquareTemplate } from "./open-house-square";
+import { buildDecember2026Templates } from "./feed-story-2026-12";
 
 /**
  * Source-of-truth array.
@@ -50,6 +51,7 @@ import { buildOpenHouseSquareTemplate } from "./open-house-square";
  * factory (mirror the pattern in just-listed-square.ts etc.).
  */
 export const CANVAS_TEMPLATES: readonly CanvasTemplateSchema[] = [
+  ...buildDecember2026Templates(),
   buildJustListedSquareTemplate(),
   buildJustSoldSquareTemplate(),
   buildOpenHouseSquareTemplate(),

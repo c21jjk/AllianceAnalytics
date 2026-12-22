@@ -9,14 +9,12 @@ export const dynamic = "force-dynamic";
 /**
  * Mobile Track — phone-first performance view (Larissa's iPhone).
  *
- * 30-day company KPIs up top, then the recent-post stream with reach +
+ * 30-day company KPIs up top, then the recent-post stream with views +
  * engagement at a glance. Tapping a post opens the full post detail
  * (/posts/[id] — same bundle the desktop drawer uses).
  *
- * Reach nuance: Meta stopped reporting reach for static FB photo posts
- * (API deprecation, June 2026) — those show "n/a", matching the desktop
- * PlatformMetricCell presentation, so a 0 is never confused with
- * "Facebook won't say."
+ * FB photo posts with no view count yet show "n/a", matching the desktop
+ * PlatformMetricCell, so a 0 is never confused with "Facebook won't say."
  */
 
 function fmtCount(n: number): string {
@@ -33,9 +31,13 @@ function fmtDelta(current: number, prev: number): { text: string; up: boolean } 
   return { text: `${pct >= 0 ? "+" : ""}${Math.round(pct)}%`, up: pct >= 0 };
 }
 
-/** Meta no longer reports reach for static FB photo/carousel posts. */
-function reachUnavailable(post: Post): boolean {
-  return post.platform === "facebook" && post.media_type !== "video";
+/** FB photo post with no count yet: show n/a, not a fake zero. */
+function viewsUnavailable(post: Post): boolean {
+  return (
+    post.platform === "facebook" &&
+    post.media_type !== "video" &&
+    post.metrics.reach === 0
+  );
 }
 
 const PLATFORM_BADGE: Record<string, { label: string; className: string }> = {
@@ -68,7 +70,7 @@ export default async function MobileTrackPage() {
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-2xl border border-neutral-200 bg-white p-3">
           <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
-            Reach 30d
+            Views 30d
           </p>
           <p className="mt-1 text-xl font-semibold text-neutral-900">
             {fmtCount(analytics.reach)}
@@ -125,7 +127,7 @@ export default async function MobileTrackPage() {
               label: post.platform,
               className: "bg-neutral-100 text-neutral-600",
             };
-            const noReach = reachUnavailable(post);
+            const noReach = viewsUnavailable(post);
             const posted = new Date(post.posted_at).toLocaleDateString("en-US", {
               month: "short",
               day: "numeric",
@@ -162,11 +164,11 @@ export default async function MobileTrackPage() {
                     </p>
                     <p className="mt-0.5 text-xs text-neutral-500">
                       {noReach ? (
-                        <span title="Meta no longer reports reach for Facebook photo posts">
-                          Reach n/a
+                        <span title="Facebook has not reported views for this post">
+                          Views n/a
                         </span>
                       ) : (
-                        <>Reach {fmtCount(post.metrics.reach || post.metrics.plays || 0)}</>
+                        <>{fmtCount(post.metrics.reach)} views</>
                       )}
                       {" · "}
                       {fmtCount(engagements(post))} engagements

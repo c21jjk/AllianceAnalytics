@@ -8,7 +8,6 @@ import {
 import PlatformBadge, { platformLabel } from "@/components/PlatformBadge";
 import PropertyChip from "@/components/PropertyChip";
 import MetricSparkline from "@/components/MetricSparkline";
-import AiInsightStrip from "@/components/AiInsightStrip";
 import PropertyClassifyPanel from "@/components/PropertyClassifyPanel";
 import AttachListingCta from "@/components/AttachListingCta";
 import GenerateReportButton from "@/components/GenerateReportButton";
@@ -75,24 +74,17 @@ export default function GroupDetailBody({
   const totalReach = group.total_reach;
   const totalEngagements = group.total_engagements;
   const engagementRate = group.engagement_rate;
-  const totalImpressions = posts.reduce(
-    (s, p) => s + (p.metrics.impressions ?? 0),
-    0,
-  );
-  const totalPlays = posts.reduce((s, p) => s + (p.metrics.plays ?? 0), 0);
   const totalLikes = posts.reduce((s, p) => s + p.metrics.likes, 0);
   const totalComments = posts.reduce((s, p) => s + p.metrics.comments, 0);
   const totalShares = posts.reduce((s, p) => s + p.metrics.shares, 0);
   const totalSaves = posts.reduce((s, p) => s + p.metrics.saves, 0);
 
-  // Pick a primary post id for the live AI insight strip — prefer the post the
-  // user clicked into, otherwise the first hydrated post.
-  const liveInsightPostId = primaryPostId ?? posts[0]?.id;
+  const attachPostId = primaryPostId ?? posts[0]?.id;
 
   return (
     <div className="px-5 py-5 space-y-5">
       {/* ATTACH CTA ---------------------------------------------------------- */}
-      {!hasProperty && liveInsightPostId ? <AttachListingCta /> : null}
+      {!hasProperty && attachPostId ? <AttachListingCta /> : null}
 
       {/* CAMPAIGN HEADER ----------------------------------------------------- */}
       <article className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
@@ -233,16 +225,12 @@ export default function GroupDetailBody({
           </span>
         </header>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
-          <BigStat label="Reach" value={formatNumber(totalReach)} />
+          <BigStat label="Views" value={formatNumber(totalReach)} />
           <BigStat
             label="Engagements"
             value={formatNumber(totalEngagements)}
           />
           <BigStat label="ER" value={formatPercent(engagementRate, 1)} />
-          <BigStat
-            label={totalPlays > 0 ? "Plays" : "Impressions"}
-            value={formatNumber(totalPlays > 0 ? totalPlays : totalImpressions)}
-          />
           <BigStat label="Likes" value={formatNumber(totalLikes)} />
           <BigStat label="Comments" value={formatNumber(totalComments)} />
           <BigStat label="Shares" value={formatNumber(totalShares)} />
@@ -253,7 +241,7 @@ export default function GroupDetailBody({
           <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-baseline justify-between gap-3 mb-2">
               <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
-                Combined reach over the {combinedDaily.length} days following posting
+                Combined views over the {combinedDaily.length} days following posting
               </div>
               <div className="text-xs text-neutral-500">
                 Peak:{" "}
@@ -273,13 +261,6 @@ export default function GroupDetailBody({
           </div>
         ) : null}
       </section>
-
-      {/* LIVE AI INSIGHT ----------------------------------------------------- */}
-      {liveInsightPostId ? (
-        <AiInsightStrip postId={liveInsightPostId} />
-      ) : (
-        <AiInsightStrip insight={group.ai_insight} />
-      )}
 
       {/* ACTIONS ROW (REPORT + AGENT) ---------------------------------------- */}
       <section
@@ -346,10 +327,10 @@ export default function GroupDetailBody({
       </section>
 
       {/* CLASSIFY PANEL ------------------------------------------------------ */}
-      {liveInsightPostId ? (
+      {attachPostId ? (
         <div id="classify-panel" className="scroll-mt-20">
           <PropertyClassifyPanel
-            postId={liveInsightPostId}
+            postId={attachPostId}
             groupId={group.id.startsWith("solo-") ? null : group.id}
             initialProperty={group.property}
             initialCategory={group.category}
@@ -439,7 +420,6 @@ function PerPlatformCard({
   posting: PlatformPosting;
   post: Post | undefined;
 }) {
-  const reachLabel = posting.platform === "tiktok" ? "Plays" : "Reach";
   const er =
     posting.reach > 0 ? posting.engagements / posting.reach : 0;
 
@@ -483,7 +463,7 @@ function PerPlatformCard({
 
           <div className="grid grid-cols-3 gap-x-3 gap-y-1">
             <SmallStat
-              label={reachLabel}
+              label="Views"
               // 2026-07-17 — "n/a" when Meta can't report reach (non-video FB
               // posts, post-June-2026 API). A fake 0 read like a dead post.
               value={

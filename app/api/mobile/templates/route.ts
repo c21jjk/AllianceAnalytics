@@ -24,7 +24,7 @@ const VALID_POST_TYPES: readonly PostType[] = [
   "price_reduction",
 ];
 
-const VALID_FORMATS: readonly PostFormat[] = ["square_1x1", "story_9x16"];
+const VALID_FORMATS: readonly PostFormat[] = ["portrait_4x5", "square_1x1", "story_9x16"];
 
 export async function GET(request: Request) {
   const profile = await getCurrentProfile();
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const postTypeRaw = url.searchParams.get("post_type") ?? "";
-  const formatRaw = url.searchParams.get("format") ?? "square_1x1";
+  const formatRaw = url.searchParams.get("format") ?? "portrait_4x5";
 
   const post_type = VALID_POST_TYPES.find((t) => t === postTypeRaw);
   if (!post_type) {

@@ -19,6 +19,7 @@ import {
 import { resolveOpenHouseHost } from "@/lib/open-houses/host-resolution";
 import {
   MULTI_OH_MAX_PROPERTIES,
+  FEED_FORMAT,
   MULTI_OH_MIN_PROPERTIES,
   isUncappedRoundupKind,
   type MultiOHEventInput,
@@ -349,7 +350,7 @@ function readPersistedState(
     ) {
       return null;
     }
-    if (parsed.format !== "square_1x1" && parsed.format !== "story_9x16") {
+    if (parsed.format !== FEED_FORMAT && parsed.format !== "story_9x16") {
       return null;
     }
     if (
@@ -801,7 +802,7 @@ export default function MultiOHWizardClient({
 
   // ---- step 2 — format + variant ---------------------------------------
   const [format, setFormat] = useState<PostFormat>(
-    initial?.format ?? "square_1x1",
+    initial?.format ?? FEED_FORMAT,
   );
   const [perPropertyVariant, setPerPropertyVariant] = useState<PerPropertyVariant>("v2");
   /**
@@ -1823,7 +1824,7 @@ export default function MultiOHWizardClient({
     setStep(1);
     setSelectedMls([]);
     setPerPropertyHostingAgent({});
-    setFormat("square_1x1");
+    setFormat(FEED_FORMAT);
     setDbTemplateId(null);
     setTone("auto");
     setCaptionOverride(null);
@@ -3045,7 +3046,7 @@ function Step2FormatVariant({
                         letterboxed (never cropped). Falls back to a labelled
                         placeholder when a template has no saved preview. */}
                     {t.preview_image_url ? (
-                      <div className="mb-2 aspect-square w-full overflow-hidden rounded-lg border border-neutral-100 bg-neutral-50">
+                      <div className="mb-2 aspect-[4/5] w-full overflow-hidden rounded-lg border border-neutral-100 bg-neutral-50">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={t.preview_image_url}
@@ -3055,7 +3056,7 @@ function Step2FormatVariant({
                         />
                       </div>
                     ) : (
-                      <div className="mb-2 flex aspect-square w-full items-center justify-center rounded-lg border border-dashed border-neutral-200 bg-neutral-50 text-[11px] text-neutral-400">
+                      <div className="mb-2 flex aspect-[4/5] w-full items-center justify-center rounded-lg border border-dashed border-neutral-200 bg-neutral-50 text-[11px] text-neutral-400">
                         No preview yet
                       </div>
                     )}
@@ -4267,6 +4268,8 @@ function formatHour(d: Date): string {
 /** Map a PostFormat enum to a short display string. */
 function prettyFormat(f: PostFormat): string {
   switch (f) {
+    case "portrait_4x5":
+      return "Feed 4:5";
     case "square_1x1":
       return "Square 1:1";
     case "story_9x16":

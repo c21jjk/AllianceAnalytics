@@ -63,21 +63,9 @@ export default function EnhancementsRoadmap({
       status: "planned",
     },
     {
-      title: "Office-aware AI insight",
-      description:
-        "AI Consultant recommendations conditioned on the originating office's market profile, not brand-wide averages.",
-      status: "planned",
-    },
-    {
       title: "Listing-agent email send",
       description:
         "Replace the mailto draft with a tracked Resend send + delivery receipt logged to reports.deliveries.",
-      status: "planned",
-    },
-    {
-      title: "Audience expansion suggestions",
-      description:
-        "When a post breaks out unexpectedly in a new ZIP, surface a follow-up creative idea targeted at that audience.",
       status: "planned",
     },
   ];

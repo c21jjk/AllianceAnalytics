@@ -23,7 +23,7 @@ export default function AudienceReachRollup({
       {/* Reach by platform — stacked bar section */}
       <div className="mb-6 pb-6 border-b border-neutral-200">
         <h3 className="text-sm font-medium text-neutral-900 mb-3">
-          Reach by Platform
+          Views by Platform
         </h3>
         <div className="space-y-2">
           {/* Stacked bar */}
@@ -51,7 +51,7 @@ export default function AudienceReachRollup({
                       .toFixed(1)}%`,
                     width,
                   }}
-                  title={`${slice.platform}: ${formatPercent(slice.share)} (${formatCompactNumber(slice.reach)} reach)`}
+                  title={`${slice.platform}: ${formatPercent(slice.share)} (${formatCompactNumber(slice.reach)} views)`}
                 />
               );
             })}

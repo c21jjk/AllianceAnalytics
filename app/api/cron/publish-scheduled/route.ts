@@ -69,6 +69,7 @@ import type {
   Json,
   Database,
 } from "@/lib/supabase/types";
+import { heroIsPreviewOnly } from "@/lib/post-builder/types";
 import type {
   ScheduledFor,
   SchedulablePlatform,
@@ -546,11 +547,9 @@ async function processRow(
     // here, so a multi-OH post published via SCHEDULE went out with the
     // hero as slide 1 while Post Now (correctly) omitted it — the two
     // paths now produce identical carousels.
-    const isMultiOhEvent =
-      typeof row.template_id === "string" &&
-      row.template_id.startsWith("multi_oh_event_");
+    // 2026-12-22: except the 4:5 photo cover. See heroIsPreviewOnly.
     imageUrls =
-      isMultiOhEvent && validatedAdditionalUrls.length > 0
+      heroIsPreviewOnly(row.template_id) && validatedAdditionalUrls.length > 0
         ? validatedAdditionalUrls
         : [row.image_url, ...validatedAdditionalUrls];
     // 2026-07-24 — trim to IG's 10-image cap (publishToIG hard-errors

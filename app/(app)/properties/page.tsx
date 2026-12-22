@@ -351,7 +351,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
                 value={property.post_count.toString()}
               />
               <InlineStat
-                label="Reach"
+                label="Views"
                 value={formatCompactNumber(property.total_reach)}
               />
               <InlineStat

@@ -40,7 +40,9 @@ import type {
   SlideMetadata,
 } from "@/lib/post-builder/types";
 import {
+  FEED_FORMAT,
   OPTIMAL_POSTING_WINDOWS,
+  heroIsPreviewOnly,
   isMultiEventTemplateId,
   multiEventKindFromTemplateId,
   type RoundupType,
@@ -422,7 +424,7 @@ export default function PostBuilderClient({
   listingNotesByMls = {},
 }: Props) {
   const [postType, setPostType] = useState<PostType>("just_listed");
-  const [format, setFormat] = useState<PostFormat>("square_1x1");
+  const [format, setFormat] = useState<PostFormat>(FEED_FORMAT);
   const [variantId, setVariantId] = useState<PostVariant>("v1");
   const [search, setSearch] = useState("");
   const [selectedMls, setSelectedMls] = useState<string | null>(null);
@@ -940,6 +942,7 @@ export default function PostBuilderClient({
               ? (r.variant as SlideMetadata["variant"])
               : (initialResume.variant as SlideMetadata["variant"]);
             const format =
+              r.format === "portrait_4x5" ||
               r.format === "square_1x1" ||
               r.format === "story_9x16"
                 ? r.format
@@ -1355,6 +1358,24 @@ export default function PostBuilderClient({
     if (!def) return null;
     return normalizeOrBuildStarter(def, format);
   }, [renderResult?.template_id, dbTemplateDefsById, format]);
+
+  // The library for Studio's Templates panel, in picker order. Only designs
+  // for this post type, so a swap can never relabel the post.
+  const studioLibrary = useMemo(() => {
+    const templates: CanvasTemplateSchema[] = [];
+    const previews: Record<string, string> = {};
+    const defs = Object.values(dbTemplateDefsById).sort(
+      (a, b) => a.display_order - b.display_order,
+    );
+    for (const def of defs) {
+      if (!def.post_types?.includes(postType)) continue;
+      if (def.preview_image_url) previews[def.id] = def.preview_image_url;
+      for (const fmt of ["portrait_4x5", "square_1x1", "story_9x16"] as const) {
+        if (def.schema[fmt]) templates.push(normalizeOrBuildStarter(def, fmt));
+      }
+    }
+    return { templates, previews };
+  }, [dbTemplateDefsById, postType]);
 
   // why: AI Design wins, then the active DB template (the one that produced
   // the render), then the factory template. When aiDesign is set (the ✨
@@ -2254,10 +2275,13 @@ export default function PostBuilderClient({
   // The studioContext is also rebuilt so internal references stay clean.
   const handleStudioTemplateSwitched = useCallback(
     (template: CanvasTemplateSchema): void => {
-      setPostType(template.category);
       setVariantId(template.variant);
       setFormat(template.format);
-      setStudioContext((prev) => (prev ? { ...prev, template } : prev));
+      setActiveDbTemplateId(template.id);
+      // The saved row must name the design that is on the canvas now.
+      setStudioContext((prev) =>
+        prev ? { ...prev, template, pinnedDbTemplateId: template.id } : prev,
+      );
     },
     [],
   );
@@ -4327,6 +4351,14 @@ export default function PostBuilderClient({
       saveLabel="Continue to Final Review"
       onTemplateSwitched={handleStudioTemplateSwitched}
       onResize={handleStudioResize}
+      // Hidden for carousels: their slides reopen from the carousel's own
+      // template, so a swap on one slide would not survive.
+      availableTemplates={
+        isMultiOHPost || editingSlideIndex !== null
+          ? undefined
+          : studioLibrary.templates
+      }
+      templatePreviewUrlById={studioLibrary.previews}
       isAdmin={isAdmin}
       // Phase 2 AI Design — surface the badge + Revert link in the
       // overlay shell whenever a session is on an AI design. Hydrated
@@ -4696,6 +4728,7 @@ export default function PostBuilderClient({
           // OH-window preflight gate). "open_house" when mode is single;
           // FinalReviewStage ignores it there.
           eventKind={multiEventKind ?? "open_house"}
+          heroPublishes={!heroIsPreviewOnly(renderResult?.template_id)}
           heroImageUrl={renderResult?.image_url ?? null}
           carouselSlides={carouselSlides}
           slideMetadata={slideMetadata}
@@ -4770,14 +4803,9 @@ export default function PostBuilderClient({
             // the hero only when no per-property slides exist so the
             // strip isn't empty on a malformed row.
             allSlideUrls={
-              // Single mode: the hero IS slide 1 and DOES publish, so it
-              // leads the strip. Multi-OH: hero excluded, per the note above.
-              // 2026-08-19 — hero-exclusion is an OPEN HOUSE rule only
-              // (the OH event hero was retired from publishing 5/28). The
-              // roundup heroes DO publish as slide 1 — they're the
-              // announcement card that frames the week — so they lead the
-              // strip exactly like single-mode heroes.
-              multiEventKind !== "open_house"
+              // The hero is slide 1, except on open house events made
+              // before the 4:5 photo cover.
+              !heroIsPreviewOnly(renderResult?.template_id)
                 ? [
                     ...(renderResult?.image_url
                       ? [renderResult.image_url]
@@ -5237,7 +5265,7 @@ export default function PostBuilderClient({
                                   : "border-neutral-200 bg-white cursor-pointer hover:border-gold-300 hover:ring-2 hover:ring-gold-300/40 hover:shadow-sm",
                             ].join(" ")}
                           >
-                            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-neutral-100">
+                            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-neutral-100">
                               {t.preview_image_url ? (
                                 /* eslint-disable-next-line @next/next/no-img-element */
                                 <img
@@ -7611,6 +7639,8 @@ function formatTimeRangeET(start: Date, end: Date): string {
 
 function formatShortName(format: PostFormat): string {
   switch (format) {
+    case "portrait_4x5":
+      return "portrait";
     case "square_1x1":
       return "square";
     case "story_9x16":
@@ -7620,6 +7650,8 @@ function formatShortName(format: PostFormat): string {
 
 function dimensionsLabel(format: PostFormat): string {
   switch (format) {
+    case "portrait_4x5":
+      return "1080×1350";
     case "square_1x1":
       return "1080×1080";
     case "story_9x16":

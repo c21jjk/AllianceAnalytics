@@ -160,7 +160,6 @@ export default function GroupCardSidebar({
       <LinkageBlock group={group} isAdmin={isAdmin} />
       <CategoryBlock group={group} isAdmin={isAdmin} />
       <AttributionBlock group={group} offices={offices} isAdmin={isAdmin} />
-      <StatusBlock group={group} />
     </div>
   );
 }
@@ -713,56 +712,6 @@ function AttributionBlock({
       {error ? (
         <p className="mt-1.5 text-[10px] text-rose-700">{error}</p>
       ) : null}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Block 3 — Status + actions (tracking pill, promote placeholder)
-// ---------------------------------------------------------------------------
-
-function StatusBlock({ group }: { group: PostGroup }) {
-  const insight = group.ai_insight;
-  const tone = insight?.tone ?? "quiet";
-  const trackingTone =
-    tone === "success"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-      : tone === "warning"
-        ? "bg-amber-50 text-amber-700 ring-amber-200"
-        : tone === "info"
-          ? "bg-sky-50 text-sky-700 ring-sky-200"
-          : "bg-neutral-50 text-neutral-600 ring-neutral-200";
-
-  return (
-    <section
-      className="rounded-lg border border-neutral-200 bg-white shadow-sm p-2.5"
-      aria-label="Campaign status"
-    >
-      <h4 className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
-        Status
-      </h4>
-      <div
-        className={clsx(
-          "mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1",
-          trackingTone,
-        )}
-      >
-        ✦ {insight?.headline ?? "Awaiting insight"}
-      </div>
-      <div className="mt-2 pt-2 border-t border-neutral-100">
-        {/* Phase 7 — copy clarified. Coach already produces spend
-            recommendations; this button is the eventual one-click boost
-            execution path, not "we don't recommend yet." Linking to
-            Coach makes the connection explicit and gets Larissa value
-            today instead of an inert button. */}
-        <Link
-          href="/coach"
-          title="Coach already recommends boost spend per listing. Auto-boost execution from this card lands in a future sprint."
-          className="w-full block text-center text-[11px] font-medium text-neutral-600 bg-neutral-50 hover:bg-neutral-100 ring-1 ring-neutral-200 rounded px-2 py-1 transition-colors"
-        >
-          🚀 Auto-boost — see Coach recs
-        </Link>
-      </div>
     </section>
   );
 }

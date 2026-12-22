@@ -37,6 +37,7 @@ import { verifyRenderToken } from "@/lib/template-builder/render-token";
 import { getTemplateById } from "@/lib/template-builder";
 import type { PostBuilderListing, PostFormat } from "@/lib/post-builder/types";
 import type { CanvasTemplateSchema } from "@/lib/post-builder/canvas-editor/types";
+import { getPreviousPrices } from "@/lib/data/previous-prices";
 import HeadlessRenderClient from "./HeadlessRenderClient";
 
 // Force dynamic — the token is part of the URL and changes per render.
@@ -109,6 +110,7 @@ function schemaBindsBrandLogo(
 
 /** Canvas dimensions per format. Mirrors lib/post-builder/canvas-editor/types.ts. */
 const FORMAT_DIMS: Record<PostFormat, { width: number; height: number }> = {
+  portrait_4x5: { width: 1080, height: 1350 },
   square_1x1: { width: 1080, height: 1080 },
   story_9x16: { width: 1080, height: 1920 },
 };
@@ -183,6 +185,15 @@ export default async function HeadlessRenderPage({ params }: PageProps) {
         (u): u is string => typeof u === "string" && u.length > 0,
       )
     : [];
+
+  if (
+    schema.layers.some(
+      (l) => l.kind === "text" && l.boundField === "price_reduced_line",
+    )
+  ) {
+    listing.previous_price =
+      (await getPreviousPrices([listing.id])).get(listing.id) ?? null;
+  }
 
   // Map V1 PostBuilderListing → MLSListingPayload (the canvas-editor's
   // internal listing shape). The headless renderer consumes this shape

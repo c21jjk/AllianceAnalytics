@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Shared per-post metric formulas — single source of truth for "reach" and
+ * Shared per-post metric formulas — single source of truth for "views" and
  * "engagements" across the dashboard, the Owner Story, and the weekly social
  * media email.
  *
@@ -32,27 +32,33 @@ export function readNum(value: unknown): number {
 }
 
 /**
- * Per-post reach using the video-aware formula the dashboard's post detail
- * established and the rest of the analytics surfaces mirror.
+ * Per-post VIEWS: the one headline number every surface shows (2026-12-22,
+ * John). Returns the highest count the platform reports for the post.
  *
- * For TikTok or any video / reel post: prefer `plays` (always >= reach since
- * replays push it higher), then fall back to `reach`, then `impressions`.
- * For static / photo / carousel posts: prefer `reach`, then `impressions`,
- * then `plays`.
+ *   plays        total video plays incl. replays (FB video, TikTok)
+ *   impressions  total views (IG `views`, FB photo `post_media_view`)
+ *   reach        unique viewers, always <= views, so it only wins when the
+ *                platform never gave us a view count
  *
- * Why "plays" for video: for FB Reels the `plays` field from fb-sync stores
- * the Reel-canonical play count (initial plays + replays) from
- * /{video_id}?fields=views — that's the headline number Meta Business Suite
- * displays, and the dashboard exposes the same so sellers and managers see
- * the same number we see.
+ * LABEL IT "VIEWS", NEVER "REACH" OR "PEOPLE". The number includes repeat
+ * views, so "people reached" is a false claim, and it goes to sellers.
+ *
+ * Fields and variables downstream are still named `reach` (types, stored
+ * report KPIs, DB columns). Only the meaning and the labels changed.
  */
+export function viewsOf(metrics: MetricsBag): number {
+  const m = metrics ?? {};
+  return Math.max(
+    readNum(m.plays),
+    readNum(m.impressions),
+    readNum(m.views),
+    readNum(m.reach),
+  );
+}
+
+/** Row-shaped alias of viewsOf, kept for existing callers. */
 export function reachOf(row: PostMetricsRow): number {
-  const m = row.metrics ?? {};
-  const isVideo = row.media_type === "video" || row.media_type === "reel";
-  if (row.platform === "tiktok" || isVideo) {
-    return readNum(m.plays) || readNum(m.reach) || readNum(m.impressions);
-  }
-  return readNum(m.reach) || readNum(m.impressions) || readNum(m.plays);
+  return viewsOf(row.metrics);
 }
 
 /**

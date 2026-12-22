@@ -3,7 +3,6 @@
 import clsx from "clsx";
 import type { Platform } from "@/lib/types/post";
 import { platformLabel } from "./PlatformBadge";
-import AskAiButton from "./AskAiButton";
 
 export type DateRangeKey = "7d" | "30d" | "90d" | "all";
 
@@ -168,9 +167,6 @@ export default function PostFilterBar({
               )}
             />
           </div>
-
-          {/* Ask Claude — placeholder */}
-          <AskAiButton />
         </div>
       </div>
     </div>

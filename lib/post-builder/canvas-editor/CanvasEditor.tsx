@@ -116,6 +116,7 @@ import {
   setLayerData,
   shrinkTextToIntendedLines,
 } from "./fabric-factory";
+import { fontUsesFromFabricJson, loadTextFonts } from "./text-fonts";
 import {
   buildPlaceholderObject,
   buildSeparatorObject,
@@ -176,7 +177,7 @@ import ResizeMenu, {
   type ResizeMenuOption,
 } from "./panels/ResizeMenu";
 import TemplatesPanel from "./panels/TemplatesPanel";
-import { CANVAS_TEMPLATES, findCanvasTemplate } from "./templates";
+import { findCanvasTemplate } from "./templates";
 import SaveAsTemplateModal, {
   type CanvasStateSnapshot,
 } from "./SaveAsTemplateModal";
@@ -248,6 +249,8 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
     onApplyLayoutToSiblings,
     onAutosaveDesign,
     sessionKey,
+    availableTemplates,
+    templatePreviewUrlById,
   } = props;
   const [currentTemplate, setCurrentTemplate] =
     useState<CanvasTemplateSchema>(initialTemplate);
@@ -735,12 +738,14 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
   // back into the history stack, which is a meaningful refactor of the
   // history hook. Tonight we ship the confirm-then-swap pattern; the
   // undoable-swap is a follow-up worth queuing.
+  const swappedToRef = useRef<string | null>(null);
   const handleTemplatePicked = useCallback(
     (next: CanvasTemplateSchema): void => {
       // why: no-op if the user clicked the already-active template. The
       // panel filters this case too but defending in depth keeps the
       // re-init path from firing on stale clicks.
       if (next.id === currentTemplate.id) return;
+      swappedToRef.current = `${sessionKey ?? ""}|${next.id}`;
       setCurrentTemplate(next);
       // why: the outgoing canvas's selection + error state belongs to the
       // template we're leaving. Clear them so the new canvas opens clean.
@@ -754,7 +759,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
       // says Just Sold, parent state says Just Listed).
       onTemplateSwitched?.(next);
     },
-    [currentTemplate.id, onTemplateSwitched],
+    [currentTemplate.id, onTemplateSwitched, sessionKey],
   );
 
   // -------------------------------------------------------------------------
@@ -1294,12 +1299,37 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
     // round-trip path): when a saved generated_post has fabric_json
     // populated, we load THAT instead of the factory schema so the
     // user's prior edits come back exactly as they left them.
+    // A font that misses the gate's timeout still arrives eventually. When it
+    // does, re-measure every text box so a fallback-font wrap never survives
+    // into the saved post.
+    const remeasureWhenFontsArrive = (late: Promise<void> | null): void => {
+      if (!late) return;
+      void late.then(() => {
+        const canvas = fabricRef.current;
+        if (cancelled || !canvas) return;
+        for (const obj of canvas.getObjects()) {
+          if (!(obj instanceof Textbox)) continue;
+          obj.initDimensions();
+          const layer = template.layers.find(
+            (l) => l.id === getLayerData(obj)?.layerId,
+          );
+          if (layer && isTextLayer(layer)) {
+            shrinkTextToIntendedLines(
+              obj,
+              obj.fontSize,
+              layer.height,
+              layer.lineHeight,
+              layer.boundField ? obj.width : undefined,
+            );
+          }
+          obj.setCoords();
+        }
+        canvas.requestRenderAll();
+      });
+    };
+
     const hydrateFromFabricJson = async (json: unknown): Promise<void> => {
-      try {
-        await document.fonts.ready;
-      } catch {
-        // ignore — see fonts.ready commentary in hydrateLayers
-      }
+      const { late: lateFonts } = await loadTextFonts(fontUsesFromFabricJson(json));
       if (!fabricRef.current || cancelled) return;
       try {
         // why: loadFromJSON returns a Promise<Canvas> in Fabric v6. The
@@ -1334,6 +1364,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
       // are built FROM a factory variant, so the layer id space lines up
       // 1:1 for the layers the user kept. Layers the user added (e.g.
       // new text via the toolbar) have no schema entry and are left as-is.
+      remeasureWhenFontsArrive(lateFonts);
       const objectsForRebind = fabricRef.current.getObjects();
       // 2026-07-29: collect text layers whose bound field has NO data for
       // this listing (see emptyBoundLayerNames docs). The canvas keeps the
@@ -1372,6 +1403,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
                 schemaLayer.fontSize,
                 schemaLayer.height,
                 schemaLayer.lineHeight,
+                schemaLayer.boundField ? schemaLayer.width : undefined,
               );
             }
           }
@@ -1412,17 +1444,11 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
     };
 
     const hydrateLayers = async (): Promise<void> => {
-      // why: wait for fonts to be ready before drawing text. Otherwise the
-      // first frame uses the fallback font and looks wrong until the custom
-      // font loads + a re-render is triggered. document.fonts.ready resolves
-      // when ALL @font-face declarations have loaded or failed.
-      try {
-        await document.fonts.ready;
-      } catch {
-        // why: document.fonts.ready is widely supported but we don't want to
-        // block hydration on a browser that doesn't expose it. Worst case:
-        // text draws in fallback font once, then re-renders.
-      }
+      // why: load the fonts THIS design uses before measuring any text. See
+      // text-fonts.ts for what goes wrong without it.
+      const { late: lateFonts } = await loadTextFonts(
+        template.layers.filter(isTextLayer),
+      );
 
       const sortedLayers = [...template.layers].sort((a, b) => a.z - b.z);
 
@@ -1481,16 +1507,15 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
           // Congressional Court" wrapped onto a second line and overlapped
           // "MOORESTOWN" below it in Studio, even though the published PNG
           // was already correct (that path has applied this fix since
-          // 2026-07-17). Free-text (non-bound) layers are left untouched —
-          // their content is exactly what the designer typed.
-          if (layer.boundField) {
-            shrinkTextToIntendedLines(
-              tb,
-              layer.fontSize,
-              layer.height,
-              layer.lineHeight,
-            );
-          }
+          // 2026-07-17). 2026-12-22: fixed text ("Just Listed") gets it too,
+          // matching what the headless render has done since 2026-10-16.
+          shrinkTextToIntendedLines(
+            tb,
+            layer.fontSize,
+            layer.height,
+            layer.lineHeight,
+            layer.boundField ? layer.width : undefined,
+          );
           fabricRef.current.add(tb);
         } else if (isImageLayer(layer)) {
           // why: the load was started eagerly above; this await just joins
@@ -1571,6 +1596,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
       // 2026-07-29: publish the empty-bound-field warning for this pass.
       setEmptyBoundLayerNames([...emptyBoundNames]);
       fabricRef.current.requestRenderAll();
+      remeasureWhenFontsArrive(lateFonts);
       // why: prime the layer panel with the freshly added objects.
       setLayerVersion((v) => v + 1);
       // 2026-06-10: hydration is complete: from here on, canvas mutation
@@ -1596,8 +1622,14 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
     //
     // 1 and 2 use the same loader (hydrateFromFabricJson); the rebind
     // pass below handles bound-field updates identically for both.
+    //
+    // 2026-12-22: a template picked inside Studio wins over both. The saved
+    // JSON belongs to the design being swapped OUT, so loading it again would
+    // make the swap do nothing.
     const fabricJsonSource: unknown =
-      initialFabricJson ?? customTemplate?.fabricJson ?? null;
+      swappedToRef.current === `${sessionKey ?? ""}|${template.id}`
+        ? null
+        : (initialFabricJson ?? customTemplate?.fabricJson ?? null);
     if (fabricJsonSource) {
       void hydrateFromFabricJson(fabricJsonSource);
     } else {
@@ -2876,6 +2908,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
   );
   const FORMAT_DISPLAY_NAMES: Record<string, string> = useMemo(
     () => ({
+      portrait_4x5: "Feed (4:5)",
       story_9x16: "Story (9:16)",
     }),
     [],
@@ -3766,6 +3799,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             aria-label="Editor sidebar"
             className="flex w-16 shrink-0 flex-col items-stretch border-r border-[var(--studio-border)] bg-[var(--studio-bg)] py-2"
           >
+            {availableTemplates && availableTemplates.length > 0 ? (
             <SidebarRailButton
               label="Templates"
               icon={<LLayoutGrid size={22} />}
@@ -3779,6 +3813,7 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
                 }
               }}
             />
+            ) : null}
             <SidebarRailButton
               label="Brand"
               icon={<LSquare size={22} />}
@@ -3901,7 +3936,8 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
               <div className="min-h-0 flex-1 overflow-hidden">
                 {sidebarTab === "templates" ? (
                   <TemplatesPanel
-                    templates={CANVAS_TEMPLATES}
+                    templates={availableTemplates ?? []}
+                    previewUrlById={templatePreviewUrlById}
                     currentTemplateId={template.id}
                     currentFormat={template.format}
                     hasUnsavedEdits={history.canUndo}
@@ -4698,6 +4734,7 @@ function buildResizeMenuOptions(
   currentFormat: PostFormat,
 ): readonly ResizeMenuOption[] {
   const allFormats: readonly PostFormat[] = [
+    "portrait_4x5",
     "square_1x1",
     "story_9x16",
   ];

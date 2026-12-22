@@ -339,7 +339,7 @@ export default async function LivePropertyDetail({
         <section className="grid grid-cols-3 gap-3">
           <StatTile label="Posts" value={String(property.post_count)} />
           <StatTile
-            label="Total reach"
+            label="Total views"
             value={formatCompactNumber(property.total_reach)}
           />
           <StatTile

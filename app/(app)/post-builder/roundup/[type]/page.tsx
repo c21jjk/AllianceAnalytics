@@ -65,9 +65,10 @@ export default async function RoundupPage({
   const kind = SLUG_TO_KIND[type];
   if (!kind) notFound();
 
-  const [{ listings, metaByMls }, squareTemplates, storyTemplates] =
+  const [{ listings, metaByMls }, feedTemplates, squareTemplates, storyTemplates] =
     await Promise.all([
       fetchRoundupListings(kind),
+      listTemplatesForPostType(kind, "portrait_4x5"),
       listTemplatesForPostType(kind, "square_1x1"),
       listTemplatesForPostType(kind, "story_9x16"),
     ]);
@@ -78,6 +79,7 @@ export default async function RoundupPage({
         listings={listings}
         defaultOfficeName="Century 21 Alliance"
         dbTemplatesByFormat={{
+          portrait_4x5: feedTemplates,
           square_1x1: squareTemplates,
           story_9x16: storyTemplates,
         }}

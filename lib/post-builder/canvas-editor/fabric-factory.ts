@@ -67,6 +67,7 @@ import {
   C21_ALLIANCE_WHITE_LOGO,
   EXCELLENCE_COLLECTION_LOGO,
 } from "./templates/brand-logos";
+import { fixAllCaps } from "../address-case";
 import { EXCELLENCE_PRICE_THRESHOLD } from "../excellence-collection";
 import { formatPhone } from "@/lib/data/phone-format";
 import {
@@ -216,7 +217,7 @@ export function resolveTextBoundField(
     case "close_price":
       return formatPriceUSD(listing.priceClose);
     case "address_line1":
-      return listing.addressLine1 ?? "";
+      return fixAllCaps(listing.addressLine1 ?? "");
     case "city_state_zip": {
       const parts = [
         listing.city,
@@ -229,7 +230,7 @@ export function resolveTextBoundField(
       return zip ? `${city}, ${state} ${zip}` : `${city}, ${state}`;
     }
     case "city":
-      return listing.city ?? "";
+      return fixAllCaps(listing.city ?? "");
     case "state":
       return listing.state ?? "";
     case "zip":
@@ -254,6 +255,23 @@ export function resolveTextBoundField(
       return formatBathsLabeled(listing.bathsFull, listing.bathsHalf);
     case "square_feet":
       return formatSquareFeet(listing.squareFeet);
+    case "specs_line": {
+      const baths =
+        (listing.bathsFull ?? 0) + (listing.bathsHalf ? listing.bathsHalf * 0.5 : 0);
+      return [
+        listing.beds ? `${listing.beds} ${listing.beds === 1 ? "bed" : "beds"}` : "",
+        baths > 0 ? `${baths} ${baths === 1 ? "bath" : "baths"}` : "",
+        listing.squareFeet ? `${listing.squareFeet.toLocaleString("en-US")} sq ft` : "",
+      ]
+        .filter(Boolean)
+        .join(", ");
+    }
+    case "price_reduced_line":
+      return listing.pricePrevious &&
+        listing.priceList &&
+        listing.pricePrevious > listing.priceList
+        ? `Price reduced from ${formatPriceUSD(listing.pricePrevious)}`
+        : "Price reduced";
     case "property_type":
       return listing.propertyType ?? "";
     case "mls_number":
@@ -650,10 +668,16 @@ export function createFabricTextbox(
  * published post looked right. Both callers now share one implementation.
  */
 export function shrinkTextToIntendedLines(
-  tb: { textLines?: unknown[]; set: (props: Record<string, unknown>) => unknown; initDimensions?: () => void },
+  tb: { textLines?: unknown[]; dynamicMinWidth?: number; set: (props: Record<string, unknown>) => unknown; initDimensions?: () => void },
   authoredFontSize: number,
   authoredHeight: number,
   lineHeight: number,
+  /**
+   * The authored box width. Pass it for live data: one long word, such as a
+   * seven-figure price, never wraps, so the line count alone cannot see it
+   * running off the canvas (2026-12-22).
+   */
+  authoredWidth?: number,
 ): void {
   const lh = lineHeight > 0 ? lineHeight : 1.16;
   const intendedLines = Math.max(
@@ -664,9 +688,16 @@ export function shrinkTextToIntendedLines(
   let size = authoredFontSize;
   const lineCount = () =>
     Array.isArray(tb.textLines) ? tb.textLines.length : 1;
-  while (lineCount() > intendedLines && size > minSize) {
+  const tooWide = () =>
+    authoredWidth !== undefined && (tb.dynamicMinWidth ?? 0) > authoredWidth;
+  while ((lineCount() > intendedLines || tooWide()) && size > minSize) {
     size -= 1;
-    tb.set({ fontSize: size });
+    // Fabric widens a box to fit its longest word and never narrows it again.
+    tb.set(
+      authoredWidth === undefined
+        ? { fontSize: size }
+        : { fontSize: size, width: authoredWidth },
+    );
     tb.initDimensions?.();
   }
 }

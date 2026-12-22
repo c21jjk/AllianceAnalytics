@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type {
@@ -94,7 +95,7 @@ function readNum(value: unknown): number {
 
 function flattenMetrics(json: Record<string, unknown> | null): PostMetrics {
   const m = json ?? {};
-  const reach = readNum(m.reach) || readNum(m.impressions) || readNum(m.views);
+  const reach = viewsOf(m);
   const impressions = readNum(m.impressions) || readNum(m.views) || reach;
   const likes = readNum(m.likes);
   const comments = readNum(m.comments);

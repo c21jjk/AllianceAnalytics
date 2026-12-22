@@ -123,7 +123,23 @@ export async function renderSchemaHeadless(
   //       and because Fabric measured line wraps with fallback metrics the
   //       Allura slides wrapped "Open House" onto two lines over the
   //       address. A missing font is a failed slide, never a published one.
-  const fontSpecs = fontFamilies.map((family) => `16px "${family}"`);
+  // 2026-12-22 — load the weights the design uses, not just regular. Each
+  // weight is its own file; measuring bold text before it arrives wraps it
+  // with the wrong widths.
+  const fontSpecs = [
+    ...new Set(
+      schema.layers
+        .filter(isTextLayer)
+        .filter((l) => l.visible)
+        .map((l) => ({
+          family: (l.fontFamily ?? "").split(",")[0].trim().replace(/^['"]|['"]$/g, ""),
+          style: l.fontStyle === "italic" ? "italic " : "",
+          weight: l.fontWeight || 400,
+        }))
+        .filter((l) => l.family)
+        .map((l) => `${l.style}${l.weight} 16px "${l.family}"`),
+    ),
+  ];
   let fontsSettled = false;
   try {
     await Promise.race([
@@ -249,7 +265,7 @@ export async function renderSchemaHeadless(
         // designer intended; when the resolved text wraps past that, step the
         // font down (to a floor of 55%) until it fits. Free-text layers are
         // untouched — their content is exactly what the designer typed.
-        shrinkTextToIntendedLines(tb, layer.fontSize, layer.height, layer.lineHeight);
+        shrinkTextToIntendedLines(tb, layer.fontSize, layer.height, layer.lineHeight, layer.width);
         canvas.add(tb);
       } else {
         // 2026-10-16 — free text gets the same shrink-to-fit as bound text.

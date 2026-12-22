@@ -17,12 +17,8 @@
  *   work" prompt the user already understands. A styled modal can replace it
  *   later without changing this contract.
  *
- * Why no rendered thumbnails:
- *   Producing a real thumbnail per template requires either the Chromium
- *   render pipeline (slow, server-only) or a client-side mini-render (Fabric
- *   in a hidden canvas — non-trivial). For Phase 4 MVP we ship colored
- *   aspect-ratio cards with a category-tinted eyebrow chip. Real thumbnails
- *   are a worthwhile follow-up but not in scope tonight.
+ * Thumbnails (2026-12-22): cards show each template's stored preview image.
+ *   Templates without one fall back to a color swatch with a category chip.
  *
  * Filtering:
  *   Defaults to "current format only" — switching aspect ratio mid-edit is
@@ -108,6 +104,7 @@ const FORMAT_META: Record<
   PostFormat,
   Readonly<{ label: string; aspect: string }>
 > = {
+  portrait_4x5: { label: "Feed 4:5", aspect: "4 / 5" },
   square_1x1: { label: "Square 1:1", aspect: "1 / 1" },
   story_9x16: { label: "Story 9:16", aspect: "9 / 16" },
 };
@@ -128,6 +125,7 @@ export default function TemplatesPanel(
 ): JSX.Element {
   const {
     templates,
+    previewUrlById,
     currentTemplateId,
     currentFormat,
     hasUnsavedEdits,
@@ -167,7 +165,8 @@ export default function TemplatesPanel(
       price_reduction: 4,
     };
     const fmtOrder: Record<PostFormat, number> = {
-      square_1x1: 0,
+      portrait_4x5: 0,
+      square_1x1: 1,
       story_9x16: 2,
     };
     list.sort((a, b) => {
@@ -177,6 +176,11 @@ export default function TemplatesPanel(
     });
     return list;
   }, [templates, filter, currentFormat]);
+
+  // Filters only show when there is something to filter.
+  const categories = (Object.keys(CATEGORY_META) as CanvasTemplateCategory[])
+    .filter((cat) => templates.some((t) => t.category === cat));
+  const hasOtherFormats = templates.some((t) => t.format !== currentFormat);
 
   // -------------------------------------------------------------------------
   // Click handler — confirm-if-dirty gate before firing onTemplatePicked
@@ -210,7 +214,7 @@ export default function TemplatesPanel(
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
             Templates
           </span>
-          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[var(--studio-text-muted)] hover:text-white">
+          {hasOtherFormats ? (<label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[var(--studio-text-muted)] hover:text-white">
             <input
               type="checkbox"
               checked={filter.currentFormatOnly}
@@ -223,9 +227,9 @@ export default function TemplatesPanel(
               className="h-3.5 w-3.5 cursor-pointer rounded border-[var(--studio-border)] bg-[var(--studio-input-bg)] text-gold-500 focus:ring-gold-500"
             />
             {FORMAT_META[currentFormat].label} only
-          </label>
+          </label>) : null}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        {categories.length > 1 ? (<div className="flex flex-wrap gap-1.5">
           <CategoryChip
             label="All"
             active={filter.category === "all"}
@@ -233,9 +237,7 @@ export default function TemplatesPanel(
               setFilter((s) => ({ ...s, category: "all" }))
             }
           />
-          {(
-            Object.keys(CATEGORY_META) as CanvasTemplateCategory[]
-          ).map((cat) => (
+          {categories.map((cat) => (
             <CategoryChip
               key={cat}
               label={CATEGORY_META[cat].label}
@@ -245,16 +247,14 @@ export default function TemplatesPanel(
               }
             />
           ))}
-        </div>
+        </div>) : null}
       </div>
 
       {/* Grid */}
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {visibleTemplates.length === 0 ? (
           <p className="px-1 py-6 text-center text-xs text-[var(--studio-text-muted)]">
-            No templates match the current filter. Toggle off "
-            {FORMAT_META[currentFormat].label} only" to see all formats, or
-            switch the category filter.
+            No templates in this format.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2.5">
@@ -262,6 +262,7 @@ export default function TemplatesPanel(
               <TemplateCard
                 key={t.id}
                 template={t}
+                previewUrl={previewUrlById?.[t.id]}
                 isCurrent={t.id === currentTemplateId}
                 onClick={() => handlePick(t)}
               />
@@ -299,17 +300,15 @@ function CategoryChip(props: {
 
 function TemplateCard(props: {
   template: CanvasTemplateSchema;
+  previewUrl?: string;
   isCurrent: boolean;
   onClick: () => void;
 }): JSX.Element {
-  const { template, isCurrent, onClick } = props;
+  const { template, previewUrl, isCurrent, onClick } = props;
   const catMeta = CATEGORY_META[template.category];
   const fmtMeta = FORMAT_META[template.format];
 
-  // why: the card's preview box mimics the template's base look — a tinted
-  // background with the eyebrow chip at top-left. Real thumbnails are a
-  // follow-up; this gets us the "feels like Canva" grid in <1s of layout
-  // without firing a render pipeline.
+  // Shown only while a template has no stored preview image.
   const previewBg =
     template.backgroundColor === "transparent" || !template.backgroundColor
       ? "#1F2937" // why: neutral dark fallback so the chip stays visible
@@ -336,24 +335,30 @@ function TemplateCard(props: {
           backgroundColor: previewBg,
         }}
       >
-        {/* Eyebrow chip — matches the in-canvas status label vibe */}
-        <span
-          className="absolute left-2 top-2 rounded-sm px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest shadow-sm"
-          style={{
-            backgroundColor: catMeta.chipBg,
-            color: catMeta.chipFg,
-          }}
-        >
-          {catMeta.eyebrow}
-        </span>
+        {previewUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previewUrl}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <span
+            className="absolute left-2 top-2 rounded-sm px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest shadow-sm"
+            style={{
+              backgroundColor: catMeta.chipBg,
+              color: catMeta.chipFg,
+            }}
+          >
+            {catMeta.eyebrow}
+          </span>
+        )}
         {isCurrent ? (
           <span className="absolute right-1.5 top-1.5 rounded-full bg-gold-500 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-neutral-900 shadow">
             Current
           </span>
         ) : null}
-        {/* Bottom scrim mimic — gives the card a "this is a layered post"
-            visual hint without firing a real render. */}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/40 to-transparent" />
       </div>
       <div className="px-0.5">
         <div

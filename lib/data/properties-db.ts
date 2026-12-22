@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -189,7 +190,7 @@ export async function fetchProperties(
   for (const r of (postRows ?? []) as DbPostMetricsRow[]) {
     if (!r.property_id) continue;
     const m = r.metrics ?? {};
-    const reach = readNum(m.reach) || readNum(m.impressions) || readNum(m.plays);
+    const reach = viewsOf(m);
     const engagements =
       readNum(m.likes) +
       readNum(m.comments) +
@@ -459,7 +460,7 @@ export async function fetchPropertyByMls(
     metrics: Record<string, unknown> | null;
   }>).map((p) => {
     const m = (p.metrics ?? {}) as Record<string, unknown>;
-    const reach = Number(m.reach ?? 0) || 0;
+    const reach = viewsOf(m);
     const eng =
       (Number(m.likes ?? 0) || 0) +
       (Number(m.comments ?? 0) || 0) +

@@ -155,6 +155,7 @@ export function mapListingToPayload(
     // pricing
     priceList: listing.list_price,
     priceClose: listing.close_price ?? null,
+    pricePrevious: listing.previous_price ?? null,
 
     // address
     addressLine1: listing.address,

@@ -268,6 +268,7 @@ inside the safe middle band (top 250px and bottom 200px are IG/TT UI).
 
 ──── RECIPE: just_listed ────
 PHOTO: full canvas, info band overlays bottom.
+  • portrait_4x5: photo y=0 width=1080 height=1080, info band y=1080 height=270
   • square_1x1: photo y=0 width=1080 height=1080, info band y=840 height=240
   • story_9x16: photo y=0 width=1080 height=1920, info band y=1530 height=390
 INFO BAND: dark Obsessed Grey (#252526) rectangle covering bottom ~22%.
@@ -356,7 +357,7 @@ OUTPUT SHAPE — exactly this structure
     "name": "AI-designed <mood> for <address>",
     "version": 1,
     "category": "just_listed" | "just_sold" | "under_contract" | "open_house" | "price_reduction" | "evergreen",
-    "format": "square_1x1" | "story_9x16",
+    "format": "portrait_4x5" | "square_1x1" | "story_9x16",
     "width": <px>,
     "height": <px>,
     "background": "#RRGGBB",

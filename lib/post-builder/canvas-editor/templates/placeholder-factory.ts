@@ -75,6 +75,9 @@ const BAND_FILL: Record<PostType, string> = {
 // Layer ID helpers — stable IDs so the editor's undo behaves predictably
 // =============================================================================
 
+/** Every 4:5 design is real (feed-story-2026-12.ts), so none is a placeholder. */
+type PlaceholderFormat = Exclude<PostFormat, "portrait_4x5">;
+
 function layerId(post_type: PostType, format: PostFormat, name: string): string {
   return `placeholder_${post_type}_${format}_${name}`;
 }
@@ -104,7 +107,7 @@ function layerId(post_type: PostType, format: PostFormat, name: string): string 
 
 function buildPlaceholderTemplate(
   post_type: PostType,
-  format: PostFormat,
+  format: PlaceholderFormat,
 ): CanvasTemplateSchema {
   const dims = PLATFORM_DIMENSIONS[format];
   const isSquare = format === "square_1x1";
@@ -394,7 +397,7 @@ const POST_TYPES_TO_BUILD: ReadonlyArray<PostType> = [
   "price_reduction",
 ] as const;
 
-const FORMATS_TO_BUILD: ReadonlyArray<PostFormat> = [
+const FORMATS_TO_BUILD: ReadonlyArray<PlaceholderFormat> = [
   "square_1x1",
   "story_9x16",
 ] as const;
@@ -413,6 +416,10 @@ const SKIP_TUPLES: ReadonlyArray<{ post_type: PostType; format: PostFormat }> = 
   { post_type: "just_listed", format: "square_1x1" },
   { post_type: "just_sold", format: "square_1x1" },
   { post_type: "open_house", format: "square_1x1" },
+  // December 2026 set (feed-story-2026-12.ts).
+  { post_type: "just_listed", format: "story_9x16" },
+  { post_type: "just_sold", format: "story_9x16" },
+  { post_type: "open_house", format: "story_9x16" },
 ] as const;
 
 function shouldSkip(post_type: PostType, format: PostFormat): boolean {

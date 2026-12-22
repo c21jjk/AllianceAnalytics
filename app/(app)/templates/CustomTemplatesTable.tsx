@@ -46,6 +46,7 @@ const VARIANT_LABELS: Record<string, string> = {
 };
 
 const FORMAT_LABELS: Record<string, string> = {
+  portrait_4x5: "Feed 4:5",
   square_1x1: "Square 1:1",
   story_9x16: "Story 9:16",
 };

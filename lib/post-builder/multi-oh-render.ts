@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { screenshotHtml } from "./chromium";
 import { escapeHtml } from "./listing-html-utils";
+import { emitRoundupCover } from "./roundup-cover";
 import {
   PLATFORM_DIMENSIONS,
 } from "./canvas-editor/types";
@@ -140,6 +141,8 @@ function pickEmitter(
   format: PostFormat,
 ): (input: MultiOHEventInput) => string {
   switch (format) {
+    case "portrait_4x5":
+      return emitRoundupCover;
     case "square_1x1":
       // 2026-05-27 — square 1:1 now has a dedicated emitter re-tuned for
       // the shorter frame (was previously falling back to the portrait

@@ -1,3 +1,4 @@
+import { viewsOf } from "@/lib/data/post-metrics";
 import { cache } from "react";
 import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { Barlow } from "next/font/google";
@@ -231,7 +232,7 @@ const loadLiveData = cache(async (token: string): Promise<LiveData | null> => {
 
   const posts: LivePost[] = (postRows ?? []).map((row) => {
     const m = (row.metrics ?? {}) as Record<string, unknown>;
-    const reach = readNum(m.reach) || readNum(m.impressions);
+    const reach = viewsOf(m);
     const engagements =
       readNum(m.likes) +
       readNum(m.comments) +
@@ -541,7 +542,7 @@ function LiveReportView({ data }: { data: LiveData }) {
                 letterSpacing: "-0.01em",
               }}
             >
-              people reached
+              views
             </div>
           </div>
 
@@ -653,7 +654,7 @@ function LiveReportView({ data }: { data: LiveData }) {
             />
             <AllianceStat
               value={formatCompactNumber(rollup.window_30d.reach)}
-              label="People reached in the last 30 days"
+              label="Views in the last 30 days"
             />
             <AllianceStat
               value={formatCompactNumber(rollup.window_365d.posts)}
@@ -661,7 +662,7 @@ function LiveReportView({ data }: { data: LiveData }) {
             />
             <AllianceStat
               value={formatCompactNumber(rollup.window_365d.reach)}
-              label="People reached in the last 365 days"
+              label="Views in the last 365 days"
             />
           </div>
 
@@ -970,7 +971,7 @@ function PostRow({ post, isLast }: { post: LivePost; isLast: boolean }) {
             color: "#737373",
           }}
         >
-          Reach
+          Views
         </div>
       </div>
     </li>

@@ -2,7 +2,7 @@
     "name": "alliance-social",
     "version": "0.1.0",
     "private": true,
-    "description": "Century 21 Alliance — Social media analytics & reporting platform",
+    "description": "Century 21 Alliance \u2014 Social media analytics & reporting platform",
     "scripts": {
         "dev": "next dev",
         "build": "next build",
@@ -22,7 +22,7 @@
         "clsx": "^2.1.1",
         "fabric": "^6.9.1",
         "lucide-react": "^1.16.0",
-        "next": "^15.5.4",
+        "next": "^15.5.31",
         "puppeteer-core": "^23.10.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
@@ -37,7 +37,7 @@
         "@types/web-push": "^3.6.4",
         "autoprefixer": "^10.4.20",
         "eslint": "^9",
-        "eslint-config-next": "^15.5.4",
+        "eslint-config-next": "^15.5.31",
         "postcss": "^8.4.49",
         "tailwindcss": "^3.4.14",
         "typescript": "^5.6.3"

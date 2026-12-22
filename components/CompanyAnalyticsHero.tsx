@@ -20,7 +20,7 @@ export default function CompanyAnalyticsHero({
   className,
 }: CompanyAnalyticsHeroProps) {
   // Build the pitch as dynamic prose
-  const pitch = `In the last ${rollup.window_days} days, Alliance delivered ${formatNumber(rollup.reports_sent)} property reports, reaching ${formatCompactNumber(rollup.total_reach_delivered)} buyers across 3 platforms, on ${formatCurrency(rollup.total_inventory_usd)} of inventory.`;
+  const pitch = `In the last ${rollup.window_days} days, Alliance delivered ${formatNumber(rollup.reports_sent)} property reports covering ${formatCompactNumber(rollup.total_reach_delivered)} views across 3 platforms, on ${formatCurrency(rollup.total_inventory_usd)} of inventory.`;
 
   const tiles = [
     {
@@ -32,7 +32,7 @@ export default function CompanyAnalyticsHero({
       value: formatNumber(rollup.properties_covered),
     },
     {
-      label: "Total Reach Delivered",
+      label: "Total Views Delivered",
       value: formatCompactNumber(rollup.total_reach_delivered),
     },
     {

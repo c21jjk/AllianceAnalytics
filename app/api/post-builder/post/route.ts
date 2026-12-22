@@ -14,6 +14,7 @@
  * partial-success states. Updates posted_to[], platform_post_ids{},
  * posted_at, last_post_error on the generated_posts row.
  */
+import { heroIsPreviewOnly } from "@/lib/post-builder/types";
 import { NextResponse } from "next/server";
 import { backfillOpenHouseIdsForPublishedPost } from "@/lib/data/open-houses";
 import { requireAdmin } from "@/lib/auth";
@@ -448,11 +449,10 @@ export async function POST(request: Request) {
     // slides (failed generation, manual DB edit), we still publish the hero
     // so the post doesn't fail with zero images — the publish helpers all
     // require at least one image.
-    const isMultiOhEvent =
-      typeof gp.template_id === "string" &&
-      gp.template_id.startsWith("multi_oh_event_");
+    //
+    // 2026-12-22: the 4:5 photo cover IS published. See heroIsPreviewOnly.
     let imageUrls: string[] =
-      isMultiOhEvent && validatedAdditionalUrls.length > 0
+      heroIsPreviewOnly(gp.template_id) && validatedAdditionalUrls.length > 0
         ? validatedAdditionalUrls
         : [gp.image_url, ...validatedAdditionalUrls];
     // 2026-07-24 — actually TRIM to IG's 10-image cap. publishToIG hard

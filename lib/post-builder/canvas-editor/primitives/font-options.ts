@@ -22,6 +22,7 @@ export const FONT_OPTIONS: ReadonlyArray<FontPickerOption> = [
   // SANS — body + UI (originals first, then 2026-05-24 expansion)
   // =====================================================================
   { label: "Inter", value: ALLIANCE_FONTS.bodySans, category: "Sans" },
+  { label: "Barlow", value: ALLIANCE_FONTS.barlow, category: "Sans" },
   { label: "Montserrat", value: ALLIANCE_FONTS.montserrat, category: "Sans" },
   { label: "Poppins", value: ALLIANCE_FONTS.poppins, category: "Sans" },
   { label: "Lato", value: ALLIANCE_FONTS.lato, category: "Sans" },

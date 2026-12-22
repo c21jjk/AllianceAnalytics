@@ -42,7 +42,7 @@ interface MetricDetailDialogProps {
 }
 
 const TITLES: Record<MetricKind, string> = {
-  reach: "Reach",
+  reach: "Views",
   engagement: "Engagement",
   engagement_rate: "Engagement rate",
   posts_published: "Posts published",
@@ -50,7 +50,7 @@ const TITLES: Record<MetricKind, string> = {
 };
 
 const SUBTITLES: Record<MetricKind, string> = {
-  reach: "How many distinct accounts saw our content",
+  reach: "Total times our content was seen, including replays",
   engagement: "Reactions, comments, shares, and saves",
   engagement_rate: "Engagement per impression — filters viral spikes",
   posts_published: "Cadence + mix of what we shipped",
@@ -241,7 +241,7 @@ function ReachBody({ detail }: { detail: ReachDetail }) {
     <div className="space-y-5">
       <SummaryRow
         items={[
-          { label: "Total reach", value: formatNumber(total) },
+          { label: "Total views", value: formatNumber(total) },
           {
             label: "Best day",
             value: bestDayLabel(detail.daily.map((d) => ({ date: d.date, value: d.total }))),
@@ -252,7 +252,7 @@ function ReachBody({ detail }: { detail: ReachDetail }) {
           },
         ]}
       />
-      <ChartCard title="Daily reach by platform">
+      <ChartCard title="Daily views by platform">
         <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
@@ -307,9 +307,9 @@ function ReachBody({ detail }: { detail: ReachDetail }) {
         </ResponsiveContainer>
       </ChartCard>
       <TopPostsTable
-        title="Top posts by reach"
+        title="Top posts by views"
         posts={detail.top_posts}
-        metricLabel="Reach"
+        metricLabel="Views"
         metricKey="reach"
       />
     </div>

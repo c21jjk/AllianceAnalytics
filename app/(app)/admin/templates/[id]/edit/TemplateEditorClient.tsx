@@ -4,22 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TemplateCanvasEditor from "./TemplateCanvasEditor";
 import type { TemplateDefinition } from "@/lib/template-builder";
-import type { PostBuilderListing } from "@/lib/post-builder/types";
+import { FEED_FORMAT, type PostBuilderListing, type PostFormat } from "@/lib/post-builder/types";
 
 /**
  * Template editor entry — opens straight into Studio.
  *
- * 2026-05-30 rework: the old intermediate "format-picker" page (Portrait /
- * Story tabs + per-format card + raw-schema box) is gone. Every template is a
- * single 1080×1080 square now, so there's nothing to pick — clicking
- * "Edit in Studio" on the detail page lands the admin directly in the Fabric
- * canvas with the template's EXISTING design loaded. Closing Studio returns to
- * the template detail page.
- *
- * The canvas overlay (CanvasEditorOverlay, via TemplateCanvasEditor) reads
- * `template.schema.square_1x1` and mounts it; the Save flow (save to this
- * template / save as new / set default) is unchanged.
+ * There is no format picker (John, 2026-05-30). Studio opens the design the
+ * template already has: its feed design first, then an older square, then a
+ * story. A new template starts at 4:5. Closing Studio returns to the template
+ * detail page.
  */
+
+const OPEN_ORDER: PostFormat[] = ["portrait_4x5", "square_1x1", "story_9x16"];
 
 interface Props {
   template: TemplateDefinition;
@@ -54,7 +50,7 @@ export default function TemplateEditorClient({
 
       <TemplateCanvasEditor
         template={template}
-        format="square_1x1"
+        format={OPEN_ORDER.find((f) => template.schema[f]) ?? FEED_FORMAT}
         sampleListing={sampleListing}
         open
         onClose={() => router.push(`/admin/templates/${template.id}`)}

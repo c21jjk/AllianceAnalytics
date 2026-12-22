@@ -77,6 +77,9 @@ export const ALLIANCE_FONTS = {
   poppins: '"Poppins", "Helvetica Neue", Arial, sans-serif',
   lato: '"Lato", "Helvetica Neue", Arial, sans-serif',
 
+  /** The Century 21 brand font. */
+  barlow: '"Barlow", "Helvetica Neue", Arial, sans-serif',
+
   // ----- Sans (display / headlines) — original catalog -----
   oswald: '"Oswald", "Arial Narrow", sans-serif',
   bebasNeue: '"Bebas Neue", Impact, "Arial Narrow Bold", sans-serif',

@@ -1,3 +1,4 @@
+import { FEED_FORMAT } from "@/lib/post-builder/types";
 import { requireUser } from "@/lib/auth";
 import { fetchListingsForPostBuilder } from "@/lib/post-builder/listings";
 import { listTemplatesForPostType } from "@/lib/template-builder";
@@ -26,7 +27,7 @@ export default async function MobileCreatePage() {
 
   const [initialListings, initialTemplates] = await Promise.all([
     fetchListingsForPostBuilder({ post_type: "just_listed" }),
-    listTemplatesForPostType("just_listed", "square_1x1"),
+    listTemplatesForPostType("just_listed", FEED_FORMAT),
   ]);
 
   return (

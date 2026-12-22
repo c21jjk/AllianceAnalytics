@@ -77,7 +77,7 @@ export function renderOwnerStoryEmail(
   const SELLER_REACH_MIN = 100;
   const subject = isSeller
     ? c.social_reach >= SELLER_REACH_MIN
-      ? `${formatNumber(c.social_reach)} people saw your home this week`
+      ? `${formatNumber(c.social_reach)} views on your home so far`
       : `See who's been viewing ${c.address} this week`
     : hasSellers
       ? `${c.address} — your seller just got this week's update`
@@ -128,7 +128,7 @@ export function renderOwnerStoryEmail(
   const statsTable = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:18px;">
     <tr>
       ${stat(formatNumber(c.portal_views), "Portal views")}
-      ${stat(formatNumber(c.social_reach), "Social reach")}
+      ${stat(formatNumber(c.social_reach), "Social views")}
       ${stat(`${formatNumber(c.post_count)}`, c.post_count === 1 ? "Post" : "Posts")}
     </tr>
   </table>`;
@@ -205,7 +205,7 @@ export function renderOwnerStoryEmail(
       : `Hi ${greetName}, here's the live Owner Story for your listing — every social post and portal working behind ${c.address}. It's been running ${c.days_running} ${c.days_running === 1 ? "day" : "days"} and updates automatically.`,
     ``,
     `Portal views: ${formatNumber(c.portal_views)}`,
-    `Social reach: ${formatNumber(c.social_reach)}`,
+    `Social views: ${formatNumber(c.social_reach)}`,
     `Posts: ${formatNumber(c.post_count)}`,
     ``,
     isSeller
