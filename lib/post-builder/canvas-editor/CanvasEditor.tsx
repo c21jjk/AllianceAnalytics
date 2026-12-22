@@ -222,6 +222,9 @@ interface EditorError {
   message: string;
 }
 
+/** Space kept around the design when it is fitted to the window, in px. */
+const FIT_MARGIN = 48;
+
 export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
   // why: keep the raw prop as `initialTemplate` and introduce a stateful
   // `currentTemplate` underneath. This lets the in-editor Templates panel
@@ -2917,21 +2920,32 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
   // -------------------------------------------------------------------------
   // Display-scale calculation for the canvas viewport
   // -------------------------------------------------------------------------
-  // why: the canvas is 1080×1350 (or larger) logical pixels — way too big for
-  // a typical viewport. We scale the WRAPPER via CSS transform, not Fabric's
-  // internal zoom, so toDataURL still emits at full logical resolution.
-  // Computed from the canvas's intrinsic dimensions vs an assumed available
-  // viewport. Phase 2 will replace this with a ResizeObserver-driven fit.
-  const displayScale = useMemo<number>(() => {
-    // why: target a 720px max display height (leaves room for top header +
-    // bottom controls in a ~1080px viewport). Width is bounded by the right
-    // layer panel + future left toolbar, so we use 880px max display width.
-    const maxDisplayWidth = 880;
-    const maxDisplayHeight = 720;
-    const scaleW = maxDisplayWidth / template.width;
-    const scaleH = maxDisplayHeight / template.height;
-    return Math.min(scaleW, scaleH, 1);
-  }, [template.width, template.height]);
+  // The canvas is far larger than any viewport, so the WRAPPER is scaled with
+  // a CSS transform. Fabric's own zoom stays at 1 and exports keep full size.
+  // The scale fits the space that is really there (2026-12-22). It used to
+  // assume 720px of height, which hid the bottom of 4:5 designs on a laptop.
+  const canvasAreaRef = useRef<HTMLDivElement | null>(null);
+  const [areaSize, setAreaSize] = useState({ width: 880, height: 720 });
+  useEffect(() => {
+    const area = canvasAreaRef.current;
+    if (!area) return;
+    const measure = (): void => {
+      if (area.clientWidth === 0 || area.clientHeight === 0) return;
+      setAreaSize({ width: area.clientWidth, height: area.clientHeight });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+  const displayScale = Math.max(
+    0.1,
+    Math.min(
+      (areaSize.width - FIT_MARGIN) / template.width,
+      (areaSize.height - FIT_MARGIN) / template.height,
+      1,
+    ),
+  );
 
   // -------------------------------------------------------------------------
   // Keyboard shortcuts — Delete, Backspace, Cmd+D
@@ -3124,7 +3138,6 @@ export default function CanvasEditor(props: CanvasEditorProps): JSX.Element {
   // the toolbar's top band (and not also in the bottom band), dock the
   // toolbar at the BOTTOM of the canvas area instead. Falls back to top on
   // any measurement hiccup.
-  const canvasAreaRef = useRef<HTMLDivElement | null>(null);
   const [toolbarDock, setToolbarDock] = useState<"top" | "bottom">("top");
   // Pan offset (declared here because the dock effect below re-measures
   // whenever the view is panned; full pan implementation further down).
@@ -4685,6 +4698,7 @@ function LayerKindIcon({ kind }: { kind: CanvasLayer["kind"] }): JSX.Element {
 // any local symbols. See SECTION 7 below for the small set of bespoke
 // canvas-specific glyphs that DON'T have a Lucide equivalent (currently
 // just the legacy align icons — pending removal).
+
 // ---------------------------------------------------------------------------
 
 // why: Phase 4 — Smart Resize. Build the menu option list for the current

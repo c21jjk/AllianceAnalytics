@@ -1360,7 +1360,7 @@ export default function PostBuilderClient({
   }, [renderResult?.template_id, dbTemplateDefsById, format]);
 
   // The library for Studio's Templates panel, in picker order. Only designs
-  // for this post type, so a swap can never relabel the post.
+  // for this post type and shape, so a swap can never relabel the post.
   const studioLibrary = useMemo(() => {
     const templates: CanvasTemplateSchema[] = [];
     const previews: Record<string, string> = {};
@@ -1370,12 +1370,12 @@ export default function PostBuilderClient({
     for (const def of defs) {
       if (!def.post_types?.includes(postType)) continue;
       if (def.preview_image_url) previews[def.id] = def.preview_image_url;
-      for (const fmt of ["portrait_4x5", "square_1x1", "story_9x16"] as const) {
-        if (def.schema[fmt]) templates.push(normalizeOrBuildStarter(def, fmt));
+      if (def.schema[format]) {
+        templates.push(normalizeOrBuildStarter(def, format));
       }
     }
     return { templates, previews };
-  }, [dbTemplateDefsById, postType]);
+  }, [dbTemplateDefsById, postType, format]);
 
   // why: AI Design wins, then the active DB template (the one that produced
   // the render), then the factory template. When aiDesign is set (the ✨
