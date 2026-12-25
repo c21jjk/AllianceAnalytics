@@ -14,6 +14,7 @@ import {
 import type { PostGroup } from "@/lib/types/group";
 import type { AudienceOfficeOption } from "./GroupCardSidebar";
 import DraggableGroupCard from "./DraggableGroupCard";
+import { useShowMore } from "./ShowMore";
 import {
   mergeGroupsAction,
   unmergeFromGroupAction,
@@ -45,6 +46,7 @@ export default function PostStreamDnd({
   isAdmin,
 }: PostStreamDndProps) {
   const router = useRouter();
+  const { visible, moreButton } = useShowMore(groups, 8, 10);
   const [isPending, startTransition] = useTransition();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -180,7 +182,7 @@ export default function PostStreamDnd({
         ) : null}
 
         <section className="space-y-3">
-          {groups.map((g) => (
+          {visible.map((g) => (
             <DraggableGroupCard
               key={g.id}
               group={g}
@@ -189,6 +191,7 @@ export default function PostStreamDnd({
               isOver={overId === `drop-${g.id}` && activeId !== `card-${g.id}`}
             />
           ))}
+          {moreButton}
         </section>
       </DndContext>
 

@@ -95,7 +95,6 @@ export default async function ReelStudioPage({
         eyebrow="Native 7-second Reel composer"
         title="Reel Studio"
         description="Compose a vertical 9:16 Reel from this listing's hero design plus its photos. Pick a listing, tune motion + transitions, then ship to IG / FB Reels."
-        phaseTag="Phase 6 · Day 7"
       />
       <ReelStudioClient
         listings={listings}

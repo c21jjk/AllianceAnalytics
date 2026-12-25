@@ -127,7 +127,7 @@ export default function OwnerStoryAdminCard({
         className="absolute top-0 left-6 right-6 h-0.5 rounded-full bg-gradient-to-r from-gold-300/0 via-gold-500/70 to-gold-300/0"
       />
       <header>
-        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-700">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-700">
           Seller-facing
         </div>
         <h2 className="mt-1 text-xl md:text-2xl font-semibold tracking-tight text-neutral-900">
@@ -150,7 +150,7 @@ export default function OwnerStoryAdminCard({
           role="status"
         >
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
               Activity
             </div>
             <div className="mt-1 text-sm text-emerald-900 font-medium">
@@ -165,7 +165,7 @@ export default function OwnerStoryAdminCard({
             </div>
           </div>
           {viewStats.views_last_7d > 0 ? (
-            <div className="text-[11px] font-medium text-emerald-700 shrink-0">
+            <div className="text-[12px] font-medium text-emerald-700 shrink-0">
               {viewStats.views_last_7d} in past 7d
             </div>
           ) : null}
@@ -176,7 +176,7 @@ export default function OwnerStoryAdminCard({
           "Email Owner Story to agent" mailto is the primary delivery action
           until Resend lands in Phase 6 and auto-sends from the outbox. */}
       <section className="rounded-lg bg-neutral-50 ring-1 ring-neutral-200 px-3 py-3">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
           Public link
         </div>
         <code className="block mt-1 px-2 py-1.5 text-xs bg-white ring-1 ring-neutral-200 rounded break-all text-neutral-800">
@@ -225,7 +225,7 @@ export default function OwnerStoryAdminCard({
           placeholder="Hi Sarah and Mike — wanted to share where we are with 142 Oak. A few of the posts have really taken off…"
           className="mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-gold-500 resize-y min-h-[88px]"
         />
-        <div className="mt-1 flex items-center justify-between text-[11px]">
+        <div className="mt-1 flex items-center justify-between text-[12px]">
           <span className="text-neutral-500">
             1–2 sentences. Renders above the hero on the story page.
           </span>
@@ -324,16 +324,16 @@ function SavePill({
     | { kind: "error"; message: string };
 }) {
   if (status.kind === "saving") {
-    return <span className="text-[11px] text-neutral-500">Saving…</span>;
+    return <span className="text-[12px] text-neutral-500">Saving…</span>;
   }
   if (status.kind === "saved") {
     return (
-      <span className="text-[11px] font-medium text-emerald-700">Saved</span>
+      <span className="text-[12px] font-medium text-emerald-700">Saved</span>
     );
   }
   if (status.kind === "error") {
     return (
-      <span className="text-[11px] font-medium text-rose-700">
+      <span className="text-[12px] font-medium text-rose-700">
         Save failed
       </span>
     );

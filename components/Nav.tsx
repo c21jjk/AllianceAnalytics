@@ -52,7 +52,7 @@ export function TopNav({
       <div className="h-0.5 bg-gradient-to-r from-gold-500/0 via-gold-500/60 to-gold-500/0" />
 
       <div className="px-4 md:px-8 max-w-7xl mx-auto">
-        <div className="h-20 flex items-center gap-6 md:gap-10">
+        <div className="h-20 flex items-center gap-6 xl:gap-8">
           {/* Brand — custom "C21 Alliance Social Analytics" lockup used on
               internal surfaces. Seller-facing surfaces (Owner Report, flyer,
               PDF) keep the official C21 seal to preserve the parent-brand
@@ -82,7 +82,7 @@ export function TopNav({
                   key={item.href}
                   href={item.href}
                   className={clsx(
-                    "relative inline-flex items-center gap-2 px-4 py-2.5 text-base font-medium transition-colors",
+                    "relative inline-flex items-center gap-1.5 xl:gap-2 whitespace-nowrap px-2 xl:px-3 py-2.5 text-sm xl:text-base font-medium transition-colors",
                     active
                       ? "text-neutral-900"
                       : "text-neutral-600 hover:text-neutral-900",
@@ -117,7 +117,7 @@ export function TopNav({
               squeezes the tabs on a small laptop; phones use BottomNav and
               search from the dashboard body is not part of that flow. */}
           <div className="ml-auto flex items-center gap-3">
-            <div className="hidden lg:block w-64 xl:w-80">
+            <div className="hidden lg:block w-40 xl:w-72">
               <GlobalSearch />
             </div>
             <AccountMenu profile={profile} />
@@ -154,7 +154,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <Link
                 href={item.href}
                 className={clsx(
-                  "flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium",
+                  "flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 text-[12px] font-medium",
                   active ? "text-gold-700" : "text-neutral-500",
                 )}
               >

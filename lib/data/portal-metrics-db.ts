@@ -16,6 +16,7 @@
  * types via Supabase CLI/MCP after this lands to fold them in cleanly.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 interface PortalMetricRow {
   portal_name: string;
@@ -103,7 +104,7 @@ export interface PortalTrafficBreakdown {
  */
 async function resolveCanonicalMls(
   mlsNumber: string,
-  sourceMls: "cmc" | "sjsr",
+  sourceMls: "cmc" | "sjsr" | "bright",
 ): Promise<string> {
   const supabase = getUntypedClient();
   const { data, error } = await supabase
@@ -130,7 +131,7 @@ function toIso(d: Date): string {
  */
 export async function fetchPortalTrafficForListing(
   mlsNumber: string,
-  sourceMls: "cmc" | "sjsr",
+  sourceMls: "cmc" | "sjsr" | "bright",
   windowDays = 90,
 ): Promise<PortalTrafficBreakdown> {
   const supabase = getUntypedClient();
@@ -143,17 +144,24 @@ export async function fetchPortalTrafficForListing(
   const endIso = toIso(now);
 
   // Per-portal/per-day rows from the dedupe view.
-  const { data: rowsRaw, error } = await supabase
-    .from("v_listing_portal_metrics_unified")
-    .select(
-      "portal_name, portal_type, metric_date, views, inquiries, shares, favorites, gallery_opens, vtour_opens",
-    )
-    .eq("mls_number", canonical)
-    .gte("metric_date", startIso)
-    .lte("metric_date", endIso);
+  const { data: rowsRaw, error } = await fetchAllRows<PortalMetricRow>(
+    "portal-metrics/listing",
+    (from, to) =>
+      supabase
+        .from("v_listing_portal_metrics_unified")
+        .select(
+          "portal_name, portal_type, metric_date, views, inquiries, shares, favorites, gallery_opens, vtour_opens",
+        )
+        .eq("mls_number", canonical)
+        .gte("metric_date", startIso)
+        .lte("metric_date", endIso)
+        .order("metric_date", { ascending: true })
+        .order("portal_name", { ascending: true })
+        .range(from, to),
+  );
 
   if (error) {
-    throw new Error(`portal metrics read failed: ${error.message}`);
+    throw new Error("portal metrics read failed");
   }
 
   const rows = (rowsRaw ?? []) as PortalMetricRow[];
@@ -455,7 +463,7 @@ export interface PortalStripWindow {
  */
 export async function fetchPortalStrip(
   mlsNumber: string,
-  sourceMls: "cmc" | "sjsr",
+  sourceMls: "cmc" | "sjsr" | "bright",
   window: PortalStripWindow = {},
 ): Promise<PortalStrip> {
   const supabase = getUntypedClient();
@@ -480,23 +488,30 @@ export async function fetchPortalStrip(
   }
   const endIso = toIso(now);
 
-  const { data: rowsRaw, error } = await supabase
-    .from("v_listing_portal_metrics_unified")
-    .select("portal_name, metric_date, views, favorites")
-    .eq("mls_number", canonical)
-    .gte("metric_date", startIso)
-    .lte("metric_date", endIso);
-
-  if (error) {
-    throw new Error(`portal strip read failed: ${error.message}`);
-  }
-
   type StripRow = {
     portal_name: string;
     metric_date: string;
     views: number | null;
     favorites: number | null;
   };
+  const { data: rowsRaw, error } = await fetchAllRows<StripRow>(
+    "portal-metrics/strip",
+    (from, to) =>
+      supabase
+        .from("v_listing_portal_metrics_unified")
+        .select("portal_name, metric_date, views, favorites")
+        .eq("mls_number", canonical)
+        .gte("metric_date", startIso)
+        .lte("metric_date", endIso)
+        .order("metric_date", { ascending: true })
+        .order("portal_name", { ascending: true })
+        .range(from, to),
+  );
+
+  if (error) {
+    throw new Error("portal strip read failed");
+  }
+
   const rows = (rowsRaw ?? []) as StripRow[];
 
   // Membership lookup
@@ -575,7 +590,7 @@ export async function fetchPortalStrip(
 
 export interface BuildingMember {
   mls_number: string;
-  source_mls: "cmc" | "sjsr" | null;
+  source_mls: "cmc" | "sjsr" | "bright" | null;
   status: string;
   address: string | null;
   list_price: number | null;
@@ -610,7 +625,7 @@ interface BuildingViewRow {
   primary_mls: string;
   members: Array<{
     mls_number: string;
-    source_mls: "cmc" | "sjsr" | null;
+    source_mls: "cmc" | "sjsr" | "bright" | null;
     address: string | null;
     status: string;
     list_price: number | null;
@@ -679,8 +694,8 @@ async function combineBuildingStrips(
   // Pull each member's strip in one batched call against the dedupe view.
   const memberStripInputs = building.members
     .filter(
-      (m): m is typeof m & { source_mls: "cmc" | "sjsr" } =>
-        m.source_mls === "cmc" || m.source_mls === "sjsr",
+      (m): m is typeof m & { source_mls: "cmc" | "sjsr" | "bright" } =>
+        m.source_mls === "cmc" || m.source_mls === "sjsr" || m.source_mls === "bright",
     )
     .map((m) => ({
       mls_number: m.mls_number,
@@ -703,7 +718,7 @@ async function combineBuildingStrips(
   const memberRows: BuildingMember[] = [];
   for (const m of building.members) {
     const key =
-      m.source_mls === "cmc" || m.source_mls === "sjsr"
+      m.source_mls === "cmc" || m.source_mls === "sjsr" || m.source_mls === "bright"
         ? `${m.source_mls}|${m.mls_number}`
         : null;
     const memberStrip = key ? strips.get(key) : null;
@@ -818,7 +833,7 @@ export async function fetchBuildingPortalTrafficByBuildingId(
   const memberRows = (memberRowsRaw ?? []) as Array<{
     id: string;
     mls_number: string;
-    source_mls: "cmc" | "sjsr" | null;
+    source_mls: "cmc" | "sjsr" | "bright" | null;
     address: string | null;
     status: string;
     list_price: number | null;
@@ -860,7 +875,7 @@ export async function fetchBuildingPortalTrafficByBuildingId(
  * (used by /properties list view to avoid N+1).
  */
 export async function fetchPortalStripsForListings(
-  listings: Array<{ mls_number: string; source_mls: "cmc" | "sjsr"; listing_date?: string | null }>,
+  listings: Array<{ mls_number: string; source_mls: "cmc" | "sjsr" | "bright"; listing_date?: string | null }>,
 ): Promise<Map<string, PortalStrip>> {
   const supabase = getUntypedClient();
   if (listings.length === 0) return new Map();
@@ -894,76 +909,61 @@ export async function fetchPortalStripsForListings(
     };
   });
 
-  const canonSet = Array.from(new Set(inputs.map((i) => i.canonical)));
+  // Aggregated in Postgres (listing_portal_totals): one row per listing +
+  // portal. Reading the raw daily rows here lost everything past the first
+  // 1,000, so cards showed a fraction of the real views.
+  const fallbackStart = new Date();
+  fallbackStart.setUTCDate(fallbackStart.getUTCDate() - 365);
+  const sinceOf = (d: string | null): string =>
+    d ? d.slice(0, 10) : toIso(fallbackStart);
 
-  // Default window: 1-year cap for performance (sellers rarely listed >1yr)
-  const start = new Date();
-  start.setUTCDate(start.getUTCDate() - 365);
-  const startIso = toIso(start);
-  const endIso = toIso(new Date());
-
-  const { data: rowsRaw } = await supabase
-    .from("v_listing_portal_metrics_unified")
-    .select("mls_number, portal_name, metric_date, views, favorites")
-    .in("mls_number", canonSet)
-    .gte("metric_date", startIso)
-    .lte("metric_date", endIso);
-
-  type BatchRow = {
+  const { data: totalsRaw, error: totalsErr } = await supabase.rpc(
+    "listing_portal_totals",
+    {
+      p_mls: inputs.map((i) => i.canonical),
+      p_since: inputs.map((i) => sinceOf(i.listing_date)),
+    },
+  );
+  if (totalsErr) {
+    throw new Error(`portal totals read failed: ${totalsErr.message}`);
+  }
+  type TotalsRow = {
     mls_number: string;
+    since: string;
     portal_name: string;
-    metric_date: string;
-    views: number | null;
-    favorites: number | null;
+    views: number | string | null;
+    saves: number | string | null;
+    first_date: string;
+    last_date: string;
   };
-  const rows = (rowsRaw ?? []) as BatchRow[];
+  const byInput = new Map<string, TotalsRow[]>();
+  for (const r of (totalsRaw ?? []) as TotalsRow[]) {
+    const k = `${r.mls_number}|${r.since}`;
+    const list = byInput.get(k);
+    if (list) list.push(r);
+    else byInput.set(k, [r]);
+  }
 
   const memberToKey = new Map<string, PortalStripKey>();
   for (const def of STRIP_PORTAL_MAP) {
     for (const m of def.members) memberToKey.set(m, def.key);
   }
 
-  // Bucket rows by canonical MLS#
-  type Bucket = {
-    rows: BatchRow[];
-    minDate: string | null;
-    maxDate: string | null;
-  };
-  const byCanonical = new Map<string, Bucket>();
-  for (const r of rows) {
-    let b = byCanonical.get(r.mls_number);
-    if (!b) {
-      b = { rows: [], minDate: null, maxDate: null };
-      byCanonical.set(r.mls_number, b);
-    }
-    b.rows.push(r);
-    if (!b.minDate || r.metric_date < b.minDate) b.minDate = r.metric_date;
-    if (!b.maxDate || r.metric_date > b.maxDate) b.maxDate = r.metric_date;
-  }
-
   const result = new Map<string, PortalStrip>();
   for (const inp of inputs) {
-    // Effective window: listing_date (if present) → today, else 365.
-    const windowStart = inp.listing_date
-      ? new Date(inp.listing_date)
-      : new Date(startIso);
-    const windowStartIso = toIso(windowStart);
-
-    const bucket = byCanonical.get(inp.canonical);
-    const filtered = (bucket?.rows ?? []).filter(
-      (r) => r.metric_date >= windowStartIso,
-    );
+    const since = sinceOf(inp.listing_date);
+    const windowStart = new Date(since);
 
     const sums = new Map<PortalStripKey, { views: number; saves: number }>();
     let totalViews = 0;
     let totalSaves = 0;
     let minDate: string | null = null;
     let maxDate: string | null = null;
-    for (const r of filtered) {
-      const key = memberToKey.get(r.portal_name);
-      if (!key) continue;
+    for (const r of byInput.get(`${inp.canonical}|${since}`) ?? []) {
+      // Unmapped portals roll into "Other Portals", same as fetchPortalStrip.
+      const key: PortalStripKey = memberToKey.get(r.portal_name) ?? "other";
       const v = Number(r.views) || 0;
-      const s = Number(r.favorites) || 0;
+      const s = Number(r.saves) || 0;
       let entry = sums.get(key);
       if (!entry) {
         entry = { views: 0, saves: 0 };
@@ -973,11 +973,19 @@ export async function fetchPortalStripsForListings(
       entry.saves += s;
       totalViews += v;
       totalSaves += s;
-      if (!minDate || r.metric_date < minDate) minDate = r.metric_date;
-      if (!maxDate || r.metric_date > maxDate) maxDate = r.metric_date;
+      if (!minDate || r.first_date < minDate) minDate = r.first_date;
+      if (!maxDate || r.last_date > maxDate) maxDate = r.last_date;
     }
 
-    const slots: PortalStripSlot[] = STRIP_PORTAL_MAP.map((def) => {
+    const slotDefs: Array<{
+      key: PortalStripKey;
+      display_name: string;
+      saves_trackable: boolean;
+    }> = [
+      ...STRIP_PORTAL_MAP,
+      { key: "other", display_name: "Other Portals", saves_trackable: false },
+    ];
+    const slots: PortalStripSlot[] = slotDefs.map((def) => {
       const got = sums.get(def.key) ?? { views: 0, saves: 0 };
       return {
         key: def.key,

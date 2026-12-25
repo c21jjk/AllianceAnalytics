@@ -797,15 +797,22 @@ async function loadWeeklyPortalTraffic(
   // week). For a date-only column we want metric_date < that Monday.
   const endDateExclusive = weekEndIso.slice(0, 10);
 
-  const { data: rowsRaw, error } = await supabase
-    .from("v_listing_portal_metrics_unified")
-    .select("mls_number, portal_name, metric_date, views")
-    .gte("metric_date", startDate)
-    .lt("metric_date", endDateExclusive);
-  if (error || !rowsRaw) return emptyPortalTraffic();
-
   type Row = { mls_number: string; portal_name: string; metric_date: string; views: number | null };
-  const rows = rowsRaw as Row[];
+  // Paged: a week is ~3,400 rows and a single response stops at 1,000.
+  const { data: rows, error } = await fetchAllRows<Row>(
+    "weekly-social/portal",
+    (from, to) =>
+      supabase
+        .from("v_listing_portal_metrics_unified")
+        .select("mls_number, portal_name, metric_date, views")
+        .gte("metric_date", startDate)
+        .lt("metric_date", endDateExclusive)
+        .order("metric_date", { ascending: true })
+        .order("mls_number", { ascending: true })
+        .order("portal_name", { ascending: true })
+        .range(from, to),
+  );
+  if (error) return emptyPortalTraffic();
   if (rows.length === 0) return emptyPortalTraffic();
 
   // Membership map: portal_name → slot key

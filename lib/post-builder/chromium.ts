@@ -184,15 +184,22 @@ export async function screenshotHtml(args: ScreenshotArgs): Promise<Buffer> {
       // until each confirms, before snapping.
       try {
         await page.setContent(args.html, {
-          waitUntil: "networkidle0",
+          waitUntil: "load",
           timeout: 20_000,
         });
-        stage("setContent done (networkidle0)");
+        // setContent no longer accepts networkidle0 (puppeteer 25), so the
+        // same wait is its own call.
+        await page.waitForNetworkIdle({
+          idleTime: 500,
+          concurrency: 0,
+          timeout: 20_000,
+        });
+        stage("setContent done (network idle)");
       } catch (e) {
         // A stalled third-party request shouldn't kill the render; fall
         // through to the explicit font wait below, which is the real gate.
         console.warn(
-          `[${label}] setContent networkidle0 timed out, continuing: ${(e as Error).message}`,
+          `[${label}] setContent wait timed out, continuing: ${(e as Error).message}`,
         );
       }
       try {

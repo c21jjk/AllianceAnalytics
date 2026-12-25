@@ -42,7 +42,7 @@ export default function BuildRoundupLink({
       </svg>
       <span className="hidden sm:inline">Build Roundup</span>
       {count > 0 ? (
-        <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
+        <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
           {count}
         </span>
       ) : null}

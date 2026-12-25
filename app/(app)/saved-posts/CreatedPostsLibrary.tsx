@@ -425,7 +425,7 @@ function FilterRow({
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500 sm:w-16 sm:shrink-0">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 sm:w-16 sm:shrink-0">
         {label}
       </div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
@@ -534,7 +534,7 @@ function LibraryCard({
               Posted/Scheduled/Draft state. */}
           {post.test_mode ? (
             <span
-              className="absolute bottom-1.5 left-[60px] inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 ring-1 ring-amber-300 backdrop-blur-sm"
+              className="absolute bottom-1.5 left-[60px] inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800 ring-1 ring-amber-300 backdrop-blur-sm"
               title="Test mode — publishes to drafts only, not visible to the public"
             >
               Test
@@ -559,7 +559,7 @@ function LibraryCard({
               </span>
               {typeof post.reel_duration_ms === "number" &&
               post.reel_duration_ms > 0 ? (
-                <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
                   {formatReelDurationMS(post.reel_duration_ms)}
                 </span>
               ) : null}
@@ -567,13 +567,13 @@ function LibraryCard({
           ) : null}
         </div>
         <div className="px-2.5 py-2 space-y-1">
-          <div className="text-[11px] font-mono text-neutral-700 truncate">
+          <div className="text-[12px] font-mono text-neutral-700 truncate">
             #{post.mls_number}
           </div>
-          <div className="text-[11px] text-neutral-500 truncate">
+          <div className="text-[12px] text-neutral-500 truncate">
             {POST_TYPE_DISPLAY[post.post_type]} · {fmtFormat(post.format)} · {post.variant}
           </div>
-          <div className="text-[11px] text-neutral-500">Edited {relative}</div>
+          <div className="text-[12px] text-neutral-500">Edited {relative}</div>
           {/* 2026-07-29 — scheduled-publish error indicator. The cron
               records per-platform failures on last_schedule_error; without
               this the only trace of a stuck schedule was a row that quietly
@@ -583,7 +583,7 @@ function LibraryCard({
               with the status/Test chips or the Reel duration pill. */}
           {post.schedule_error ? (
             <div
-              className="text-[10px] font-semibold uppercase tracking-wide text-amber-700 truncate"
+              className="text-[11px] font-semibold uppercase tracking-wide text-amber-700 truncate"
               title={post.schedule_error}
             >
               Schedule error
@@ -616,7 +616,7 @@ function LibraryCard({
                 setConfirming(false);
               }}
               disabled={disabled}
-              className="text-[10px] font-semibold uppercase tracking-wide text-rose-700 hover:text-rose-900 disabled:opacity-60"
+              className="text-[11px] font-semibold uppercase tracking-wide text-rose-700 hover:text-rose-900 disabled:opacity-60"
             >
               {disabled ? "Deleting…" : "Delete"}
             </button>
@@ -627,7 +627,7 @@ function LibraryCard({
                 e.stopPropagation();
                 setConfirming(false);
               }}
-              className="text-[10px] text-neutral-500 hover:text-neutral-700"
+              className="text-[11px] text-neutral-500 hover:text-neutral-700"
             >
               Cancel
             </button>
@@ -667,20 +667,20 @@ function LibraryCard({
 function StatusBadge({ post }: { post: CreatedPostRow }) {
   if (post.is_posted) {
     return (
-      <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+      <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
         Posted
       </span>
     );
   }
   if (post.status === "scheduled") {
     return (
-      <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-sky-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+      <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-sky-600 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
         Scheduled
       </span>
     );
   }
   return (
-    <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-neutral-900/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+    <span className="absolute bottom-1.5 left-1.5 inline-flex items-center rounded-md bg-neutral-900/80 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
       Draft
     </span>
   );

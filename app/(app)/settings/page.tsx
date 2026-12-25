@@ -143,9 +143,7 @@ export default async function SettingsPage() {
               Offices
             </h2>
             <p className="mt-1 text-sm text-neutral-500 max-w-2xl">
-              Each office is its own market. Fill in market profiles so the AI
-              consultant tailors recommendations to the office that owns each
-              post.
+              Each office is its own market.
             </p>
           </div>
           <Link
@@ -162,7 +160,7 @@ export default async function SettingsPage() {
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {offices.slice(0, 4).map((office) => (
+            {offices.map((office) => (
               <OfficeCard key={office.id} office={office} />
             ))}
           </div>
@@ -301,7 +299,7 @@ export default async function SettingsPage() {
               <SendTestEmailButton recipient="c21jjk@gmail.com" />
               <SendTestEmailButton recipient="larissa@c21anj.com" />
             </div>
-            <p className="mt-3 text-[11px] text-neutral-500">
+            <p className="mt-3 text-[12px] text-neutral-500">
               Confirms Resend is wired. On success you&apos;ll see a Resend
               message id. Failures surface the underlying error (missing key,
               unverified domain, etc.) inline.
@@ -315,13 +313,13 @@ export default async function SettingsPage() {
               </h3>
               <Link
                 href="/settings/preview/weekly-report"
-                className="text-[11px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
+                className="text-[12px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
               >
                 Open in browser →
               </Link>
             </div>
             <SendWeeklyReportPreviewButton />
-            <p className="mt-3 text-[11px] text-neutral-500">
+            <p className="mt-3 text-[12px] text-neutral-500">
               Builds the full weekly recap with the prior Mon&ndash;Sun&apos;s
               real data and emails it to c21jjk@gmail.com only. Or use{" "}
               <strong className="text-neutral-700">Open in browser</strong> to
@@ -336,7 +334,7 @@ export default async function SettingsPage() {
               </h3>
               <Link
                 href="/settings/subscribers"
-                className="text-[11px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
+                className="text-[12px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
               >
                 Manage subscribers →
               </Link>
@@ -344,7 +342,7 @@ export default async function SettingsPage() {
             <SendWeeklyReportDistributionButton
               recipientCount={weeklyRecipients.length}
             />
-            <p className="mt-3 text-[11px] text-neutral-500">
+            <p className="mt-3 text-[12px] text-neutral-500">
               Sends to{" "}
               <strong className="text-neutral-700">
                 {weeklyRecipients.length}
@@ -364,20 +362,20 @@ export default async function SettingsPage() {
               <div className="flex items-center gap-3 whitespace-nowrap">
                 <Link
                   href="/settings/preview/office-post-announcement"
-                  className="text-[11px] text-gold-700 hover:text-gold-800"
+                  className="text-[12px] text-gold-700 hover:text-gold-800"
                 >
                   Open in browser →
                 </Link>
                 <Link
                   href="/settings/announcements"
-                  className="text-[11px] text-gold-700 hover:text-gold-800"
+                  className="text-[12px] text-gold-700 hover:text-gold-800"
                 >
                   Recent sends →
                 </Link>
               </div>
             </div>
             <SendOfficePostAnnouncementPreviewButton />
-            <p className="mt-3 text-[11px] text-neutral-500">
+            <p className="mt-3 text-[12px] text-neutral-500">
               Picks the first eligible group (category &ldquo;Property
               Promotion&rdquo; with an office or division audience) and sends
               the rendered email to{" "}
@@ -396,7 +394,7 @@ export default async function SettingsPage() {
               </h3>
             </div>
             <SendOwnerStoryPreviewButton />
-            <p className="mt-3 text-[11px] text-neutral-500">
+            <p className="mt-3 text-[12px] text-neutral-500">
               Picks the first eligible listing (active, with social posts at
               least a week old) and emails its live Owner Story to{" "}
               <strong className="text-neutral-700">c21jjk@gmail.com</strong>{" "}
@@ -411,7 +409,7 @@ export default async function SettingsPage() {
       <section>
         <SectionHeading
           title="Maintenance"
-          subtitle="One-off data cleanup tools. Moved here 2026-08-05 from its own top-level page."
+          subtitle="One-off data cleanup tools."
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <ThumbnailCacheBackfillCard initialRemaining={uncachedThumbnails} />

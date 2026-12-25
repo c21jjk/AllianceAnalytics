@@ -51,7 +51,7 @@ function CompactStrip({
   return (
     <div className={clsx("space-y-1", className)}>
       {caption ? (
-        <p className="text-[9px] uppercase tracking-wider text-neutral-500">
+        <p className="text-[10px] uppercase tracking-wider text-neutral-500">
           {caption}
         </p>
       ) : null}
@@ -65,7 +65,7 @@ function CompactStrip({
             <PortalMark portal={slot.key} size="xs" />
             <span
               className={clsx(
-                "text-[10px] tabular-nums leading-none",
+                "text-[11px] tabular-nums leading-none",
                 slot.views > 0
                   ? "font-semibold text-neutral-900"
                   : "text-neutral-400",
@@ -96,7 +96,7 @@ function CardStrip({
     return (
       <div
         className={clsx(
-          "rounded-md border border-dashed border-neutral-200 bg-neutral-50/50 px-3 py-2 text-[11px] text-neutral-500",
+          "rounded-md border border-dashed border-neutral-200 bg-neutral-50/50 px-3 py-2 text-[12px] text-neutral-500",
           className,
         )}
       >
@@ -108,7 +108,7 @@ function CardStrip({
   return (
     <div className={clsx("space-y-1.5", className)}>
       {caption ? (
-        <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-medium">
+        <p className="text-[11px] uppercase tracking-wider text-neutral-500 font-medium">
           {caption}
         </p>
       ) : null}
@@ -131,7 +131,7 @@ function CardStrip({
               >
                 {slot.views > 0 ? formatCompactNumber(slot.views) : "—"}
               </span>
-              <span className="text-[9px] text-neutral-500 uppercase tracking-wide">
+              <span className="text-[10px] text-neutral-500 uppercase tracking-wide">
                 views
               </span>
             </div>
@@ -188,7 +188,7 @@ function StoryStrip({
               >
                 {slot.views > 0 ? slot.views.toLocaleString() : "—"}
               </span>
-              <span className="text-[11px] uppercase tracking-wider text-neutral-500 mt-1">
+              <span className="text-[12px] uppercase tracking-wider text-neutral-500 mt-1">
                 {slot.views === 1 ? "view" : "views"}
               </span>
             </div>

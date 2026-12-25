@@ -4908,7 +4908,7 @@ export default function PostBuilderClient({
           ].join(" ")}
         >
           {activeNote.held_by ? (
-            <span className="mr-1.5 inline-flex items-center rounded bg-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 align-[1px]">
+            <span className="mr-1.5 inline-flex items-center rounded bg-amber-200/70 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-900 align-[1px]">
               On hold
             </span>
           ) : null}
@@ -4965,7 +4965,7 @@ export default function PostBuilderClient({
                 <span>{pt.helper}</span>
                 <span
                   className={[
-                    "ml-auto rounded-full px-1.5 py-px text-[10px] font-semibold",
+                    "ml-auto rounded-full px-1.5 py-px text-[11px] font-semibold",
                     active
                       ? "bg-gold-200 text-gold-900"
                       : "bg-neutral-100 text-neutral-600",
@@ -5006,7 +5006,7 @@ export default function PostBuilderClient({
               <button
                 type="button"
                 onClick={() => setAddOhOpen(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-gold-300 bg-gold-50/40 px-2 py-1 text-[11px] font-semibold text-gold-800 hover:bg-gold-100 transition"
+                className="inline-flex items-center gap-1 rounded-md border border-gold-300 bg-gold-50/40 px-2 py-1 text-[12px] font-semibold text-gold-800 hover:bg-gold-100 transition"
               >
                 + Add Open House
               </button>
@@ -5069,7 +5069,7 @@ export default function PostBuilderClient({
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="mt-2 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
+                className="mt-2 text-[12px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
               >
                 Change listing
               </button>
@@ -5182,7 +5182,7 @@ export default function PostBuilderClient({
                         ) : null}
                       </div>
                       {postType === "open_house" && l.oh_start_at ? (
-                        <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-gold-50 border border-gold-200 px-2 py-1 text-[11px] font-medium text-gold-800 leading-tight">
+                        <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-gold-50 border border-gold-200 px-2 py-1 text-[12px] font-medium text-gold-800 leading-tight">
                           <Calendar size={12} aria-hidden="true" />
                           <span>{formatOhBadge(l.oh_start_at, l.oh_end_at ?? null)}</span>
                         </div>
@@ -5275,12 +5275,12 @@ export default function PostBuilderClient({
                                   loading="lazy"
                                 />
                               ) : (
-                                <div className="absolute inset-0 flex items-center justify-center px-2 text-center text-[11px] font-medium text-neutral-400">
+                                <div className="absolute inset-0 flex items-center justify-center px-2 text-center text-[12px] font-medium text-neutral-400">
                                   Preview coming soon
                                 </div>
                               )}
                               {t.is_default ? (
-                                <span className="absolute left-1.5 top-1.5 rounded-full bg-gold-500/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-neutral-900 shadow">
+                                <span className="absolute left-1.5 top-1.5 rounded-full bg-gold-500/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-900 shadow">
                                   Default
                                 </span>
                               ) : null}
@@ -5423,7 +5423,7 @@ export default function PostBuilderClient({
                                 (the hover-Edit pill keeps the gold treatment). */}
                             {isCustomCard ? (
                               <span
-                                className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-neutral-900/85 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-sm"
+                                className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-neutral-900/85 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-sm"
                                 aria-label={
                                   v.customTemplate?.isDefault
                                     ? "Custom default template"
@@ -5462,7 +5462,7 @@ export default function PostBuilderClient({
                                 }}
                                 aria-label={`Edit ${v.card_display_name} in Studio (skip caption)`}
                                 title={`Edit ${v.card_display_name} in Studio (skip caption)`}
-                                className="absolute top-2 right-2 inline-flex cursor-pointer items-center gap-1 rounded-full bg-gold-500/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-900 opacity-0 shadow-md backdrop-blur-sm transition-opacity duration-150 hover:bg-gold-500 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 group-hover:opacity-100"
+                                className="absolute top-2 right-2 inline-flex cursor-pointer items-center gap-1 rounded-full bg-gold-500/95 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-900 opacity-0 shadow-md backdrop-blur-sm transition-opacity duration-150 hover:bg-gold-500 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 group-hover:opacity-100"
                               >
                                 <Edit3 size={10} aria-hidden="true" />
                                 Edit
@@ -5485,7 +5485,7 @@ export default function PostBuilderClient({
                             </div>
                             <span
                               className={[
-                                "inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-px rounded-full flex-shrink-0",
+                                "inline-flex items-center gap-0.5 text-[11px] font-mono px-1.5 py-px rounded-full flex-shrink-0",
                                 disabled
                                   ? "bg-neutral-100 text-neutral-700"
                                   : v.photo_count > 1
@@ -5503,7 +5503,7 @@ export default function PostBuilderClient({
                           </div>
                           <div
                             className={[
-                              "text-[11px] mt-1 leading-snug line-clamp-2",
+                              "text-[12px] mt-1 leading-snug line-clamp-2",
                               disabled ? "text-rose-700" : "text-neutral-500",
                             ].join(" ")}
                           >
@@ -5723,7 +5723,7 @@ export default function PostBuilderClient({
                         aria-label="Download PNG"
                       >
                         {downloadSaving ? (
-                          <span className="text-[10px] font-semibold">…</span>
+                          <span className="text-[11px] font-semibold">…</span>
                         ) : (
                           <Download size={16} aria-hidden="true" />
                         )}
@@ -5778,7 +5778,7 @@ export default function PostBuilderClient({
                               className="w-full h-full object-cover"
                               loading="lazy"
                             />
-                            <span className="absolute top-0.5 left-0.5 rounded bg-black/65 text-white text-[10px] font-semibold leading-none px-1 py-0.5">
+                            <span className="absolute top-0.5 left-0.5 rounded bg-black/65 text-white text-[11px] font-semibold leading-none px-1 py-0.5">
                               {i + 1}
                             </span>
                           </div>
@@ -5913,7 +5913,7 @@ export default function PostBuilderClient({
                           [activeCaptionPlatform]: prev.instagram,
                         }))
                       }
-                      className="mt-2 self-start inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 hover:text-gold-700 focus-ring rounded"
+                      className="mt-2 self-start inline-flex items-center gap-1 text-[12px] font-medium text-neutral-500 hover:text-gold-700 focus-ring rounded"
                     >
                       <Copy size={12} aria-hidden="true" />
                       Copy from Instagram
@@ -6441,7 +6441,7 @@ function PostNowModal(props: PostNowModalProps) {
                     </div>
                     <div
                       className={[
-                        "mt-1 text-[10px] font-semibold uppercase tracking-wider text-center",
+                        "mt-1 text-[11px] font-semibold uppercase tracking-wider text-center",
                         idx === 0 ? "text-gold-700" : "text-neutral-500",
                       ].join(" ")}
                     >
@@ -6502,7 +6502,7 @@ function PostNowModal(props: PostNowModalProps) {
           {holdNotice ? (
             <div className="rounded-lg ring-1 ring-amber-300 bg-amber-50 p-3">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded bg-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                <span className="inline-flex items-center rounded bg-amber-200/70 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-900">
                   On hold
                 </span>
                 <span className="text-xs font-semibold text-amber-900">
@@ -6539,7 +6539,7 @@ function PostNowModal(props: PostNowModalProps) {
                     : "Live — this post goes public when you click Post Now"}
                 </div>
                 {globalTestModeOn ? (
-                  <div className="mt-1 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-800 ring-1 ring-amber-300">
+                  <div className="mt-1 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-amber-800 ring-1 ring-amber-300">
                     Global default: Test
                   </div>
                 ) : null}
@@ -6671,7 +6671,7 @@ function PostNowModal(props: PostNowModalProps) {
                             <div className="text-xs font-medium text-neutral-500">
                               Scheduled time (ET)
                             </div>
-                            <div className="text-[11px] text-neutral-500">
+                            <div className="text-[12px] text-neutral-500">
                               Optimal: {window.label}
                             </div>
                           </div>
@@ -6694,7 +6694,7 @@ function PostNowModal(props: PostNowModalProps) {
                             ].join(" ")}
                           />
                           {showPastWarning ? (
-                            <div className="mt-1 text-[11px] text-rose-700">
+                            <div className="mt-1 text-[12px] text-rose-700">
                               Pick a time at least 1 minute in the future.
                             </div>
                           ) : entry && entry.isFuture && entry.iso ? (
@@ -6702,7 +6702,7 @@ function PostNowModal(props: PostNowModalProps) {
                             // "2026-05-31T09:00" datetime-local value. Render
                             // the same instant in a familiar weekday/time
                             // shape just below the input.
-                            <div className="mt-1 text-[11px] text-neutral-500">
+                            <div className="mt-1 text-[12px] text-neutral-500">
                               Posts {formatHumanScheduleHint(entry.iso)}
                             </div>
                           ) : null}
@@ -6711,7 +6711,7 @@ function PostNowModal(props: PostNowModalProps) {
                               after the doors open is almost always a mistake,
                               so it's flagged in amber. */}
                           {entry?.afterOh ? (
-                            <div className="mt-1 flex items-start gap-1 text-[11px] text-amber-700">
+                            <div className="mt-1 flex items-start gap-1 text-[12px] text-amber-700">
                               <span aria-hidden="true">⚠</span>
                               <span>
                                 This lands at or after the open house begins —
@@ -6776,7 +6776,7 @@ function PostNowModal(props: PostNowModalProps) {
                             the Page timeline a few minutes AFTER the photos
                             appear — say so, so nobody re-posts. */}
                         {r.platform === "facebook" ? (
-                          <div className="mt-1 text-[11px] leading-snug text-emerald-800/80">
+                          <div className="mt-1 text-[12px] leading-snug text-emerald-800/80">
                             Heads up: Facebook can take a few minutes to show
                             a new photo post on the Page timeline (the photos
                             appear under Photos first). It&apos;s live — use
@@ -7046,7 +7046,7 @@ function PostSuccessOverlay(props: PostSuccessOverlayProps) {
                     few minutes AFTER the photos appear; say so, so nobody
                     concludes the publish failed and re-posts a duplicate. */}
                 {r.ok && r.platform === "facebook" ? (
-                  <div className="mt-1 text-[11px] leading-snug text-emerald-800/80">
+                  <div className="mt-1 text-[12px] leading-snug text-emerald-800/80">
                     Facebook can take a few minutes to show this on the Page
                     timeline (the photos appear under Photos first). It&apos;s
                     live. No need to re-post.
@@ -7816,7 +7816,7 @@ function VariantPreviewThumb({
         <div
           className={[
             "absolute inset-0 flex items-center justify-center text-neutral-400 text-center px-2",
-            size === "large" ? "text-xs" : "text-[9px]",
+            size === "large" ? "text-xs" : "text-[10px]",
           ].join(" ")}
         >
           preview unavailable

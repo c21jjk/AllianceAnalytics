@@ -1,348 +1,204 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type {
-  CompanyAnalyticsRollup,
-  ReportDelivery,
-} from "@/lib/types/report";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { viewsOf } from "@/lib/data/post-metrics";
 
 /**
- * Live fetchers for the /reports page. Replaces the fixture-driven Phase 1
- * versions in lib/fixtures/reports.ts.
+ * Data for Reports > Report activity.
  *
- * Both functions degrade gracefully — when no reports exist yet (which is the
- * expected state for a fresh deployment), they return empty/zero-shaped
- * results and the page renders empty states with a CTA pointing at the
- * "Generate Seller Report" flow on each listing.
+ * Reads the Owner Story sends (owner_story_email_sends = agents,
+ * owner_story_seller_sends = sellers) and the page opens. The previous version
+ * read `reports.generated_at` and `report_deliveries`, which belong to the
+ * retired one-off Seller Report, so the page showed zeros while real reports
+ * went out every Monday.
  */
 
-interface DbReportRow {
-  id: string;
-  property_id: string;
-  report_token: string;
-  generated_at: string | null;
-  period_start: string | null;
-  period_end: string | null;
-  post_ids: string[];
-  kpis: Record<string, unknown>;
-}
-
-interface DbPropertyMiniRow {
-  id: string;
-  mls_number: string;
-  address: string | null;
-  list_price: number | null;
-}
-
-interface DbDeliveryRow {
+interface SendRow {
   id: string;
   report_id: string;
-  channel: "email" | "link";
-  status: "pending" | "sent" | "viewed";
-  sent_at: string | null;
-  viewed_at: string | null;
-  view_count: number;
-  share_token: string;
-  recipient_name: string | null;
-  recipient_email: string | null;
+  property_id: string;
+  recipient_email: string;
+  portal_views: number | null;
+  sent_at: string;
+  last_error: string | null;
 }
 
-function readNum(value: unknown): number {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.length > 0) {
-    const n = Number(value);
-    if (Number.isFinite(n)) return n;
-  }
-  return 0;
+export interface ReportActivity {
+  window_days: number;
+  /** Emails that went out without an error. */
+  emails_sent: number;
+  to_agents: number;
+  to_sellers: number;
+  not_delivered: number;
+  listings_covered: number;
+  /** Combined list price of the covered listings. */
+  inventory_usd: number;
+  /** Views on every post tied to a covered listing. Each post counts once. */
+  social_views: number;
+  /** Zillow, Realtor and other portals, latest figure per listing. */
+  portal_views: number;
+  /** Owner Story page opens in the window. */
+  page_opens: number;
 }
 
-/**
- * Company-wide rollup for the report-distribution surface. Counts reports
- * generated within the window, distinct properties covered, the sum of those
- * listings' list prices (so we can say "$N of inventory marketed"), total
- * reach delivered (sum of kpis.total_reach across reports), engagements, and
- * the view rate (viewed deliveries / sent deliveries — pending excluded).
- */
-export async function getCompanyReportRollup(
-  windowDays: number,
-): Promise<CompanyAnalyticsRollup> {
-  const supabase = createAdminClient();
-  const cutoffIso = new Date(Date.now() - windowDays * 86400_000).toISOString();
-  const label =
-    windowDays === 30
-      ? "Last 30 days"
-      : windowDays === 90
-        ? "Last 90 days"
-        : `Last ${windowDays} days`;
-
-  // 1) Reports generated in the window.
-  const { data: reportRows, error: reportErr } = await supabase
-    .from("reports")
-    .select("id, property_id, generated_at, kpis")
-    .gte("generated_at", cutoffIso);
-
-  if (reportErr) {
-    console.error("getCompanyReportRollup: reports error", reportErr);
-    return emptyRollup(label, windowDays);
-  }
-
-  const reports = (reportRows ?? []) as Array<{
-    id: string;
-    property_id: string;
-    generated_at: string | null;
-    kpis: Record<string, unknown> | null;
-  }>;
-
-  if (reports.length === 0) return emptyRollup(label, windowDays);
-
-  // 2) Distinct property ids → fetch list_price for inventory sum.
-  const propertyIds = Array.from(new Set(reports.map((r) => r.property_id)));
-  const { data: propertyRows } = await supabase
-    .from("properties")
-    .select("id, list_price")
-    .in("id", propertyIds);
-  const priceById = new Map<string, number>();
-  for (const row of (propertyRows ?? []) as Array<{
-    id: string;
-    list_price: number | null;
-  }>) {
-    if (row.list_price !== null) priceById.set(row.id, Number(row.list_price));
-  }
-
-  // 3) Reach + engagements from kpis JSON.
-  let total_reach_delivered = 0;
-  let total_engagements_delivered = 0;
-  for (const r of reports) {
-    const k = r.kpis ?? {};
-    total_reach_delivered += readNum(k.total_reach);
-    total_engagements_delivered += readNum(k.total_engagements);
-  }
-
-  // 4) Inventory $ — sum list_price for distinct properties.
-  let total_inventory_usd = 0;
-  for (const pid of propertyIds) {
-    total_inventory_usd += priceById.get(pid) ?? 0;
-  }
-
-  // 5) View rate from deliveries on these reports.
-  const reportIds = reports.map((r) => r.id);
-  const { data: deliveryRows } = await supabase
-    .from("report_deliveries")
-    .select("status")
-    .in("report_id", reportIds);
-
-  let sentCount = 0;
-  let viewedCount = 0;
-  for (const d of (deliveryRows ?? []) as Array<{ status: string }>) {
-    if (d.status === "sent") sentCount += 1;
-    if (d.status === "viewed") {
-      viewedCount += 1;
-      sentCount += 1; // viewed implies sent
-    }
-  }
-  const view_rate = sentCount === 0 ? 0 : viewedCount / sentCount;
-
-  return {
-    label,
-    window_days: windowDays,
-    reports_sent: reports.length,
-    properties_covered: propertyIds.length,
-    total_inventory_usd,
-    total_reach_delivered,
-    total_engagements_delivered,
-    view_rate,
-    generated_at: new Date().toISOString(),
-  };
-}
-
-function emptyRollup(
-  label: string,
-  windowDays: number,
-): CompanyAnalyticsRollup {
-  return {
-    label,
-    window_days: windowDays,
-    reports_sent: 0,
-    properties_covered: 0,
-    total_inventory_usd: 0,
-    total_reach_delivered: 0,
-    total_engagements_delivered: 0,
-    view_rate: 0,
-    generated_at: new Date().toISOString(),
-  };
-}
-
-export interface RecentDeliveryWithAddress extends ReportDelivery {
-  /** Address for the property — surfaced in the table so we don't need
-   *  addressByMls lookup in the component. */
+export interface RecentSend {
+  id: string;
+  mls_number: string | null;
   address: string | null;
+  audience: "agent" | "seller";
+  recipient_email: string;
+  sent_at: string;
+  error: string | null;
+  /** Story page opens since this email went out. */
+  opens: number;
+  story_url_path: string | null;
 }
 
-/**
- * Recent report deliveries — joined report_deliveries + reports + properties
- * + report_recipients (for recipient name + email). Sorted newest-first by
- * sent_at, with pending rows at the bottom.
- *
- * Returns an empty array (not throws) on any DB error so the page renders.
- */
-export async function getRecentDeliveries(
-  limit: number = 25,
-): Promise<RecentDeliveryWithAddress[]> {
-  const supabase = createAdminClient();
+// These tables aren't in the generated Database type.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function untyped(): any {
+  return createAdminClient();
+}
 
-  // 1) Deliveries — newest first.
-  const { data: deliveryRows, error: deliveryErr } = await supabase
-    .from("report_deliveries")
-    .select(
-      "id, report_id, channel, status, sent_at, viewed_at, view_count, share_token, recipient_name, recipient_email",
-    )
-    .order("sent_at", { ascending: false, nullsFirst: false })
-    .limit(limit);
+function loadSends(table: string, sinceIso: string) {
+  const sb = untyped();
+  return fetchAllRows<SendRow>(`reports/${table}`, (from, to) =>
+    sb
+      .from(table)
+      .select(
+        "id, report_id, property_id, recipient_email, portal_views, sent_at, last_error",
+      )
+      .gte("sent_at", sinceIso)
+      .order("sent_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+}
 
-  if (deliveryErr) {
-    console.error("getRecentDeliveries: deliveries error", deliveryErr);
-    return [];
+export async function getReportActivity(
+  windowDays: number,
+  recentLimit = 25,
+): Promise<{ activity: ReportActivity; recent: RecentSend[] }> {
+  const sb = untyped();
+  const sinceIso = new Date(Date.now() - windowDays * 86_400_000).toISOString();
+
+  const [agent, seller, views] = await Promise.all([
+    loadSends("owner_story_email_sends", sinceIso),
+    loadSends("owner_story_seller_sends", sinceIso),
+    fetchAllRows<{ report_id: string; viewed_at: string }>(
+      "reports/story-views",
+      (from, to) =>
+        sb
+          .from("owner_story_views")
+          .select("report_id, viewed_at")
+          .gte("viewed_at", sinceIso)
+          .order("viewed_at", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+    ),
+  ]);
+
+  const sends = [
+    ...agent.data.map((s) => ({ ...s, audience: "agent" as const })),
+    ...seller.data.map((s) => ({ ...s, audience: "seller" as const })),
+  ].sort((a, b) => (a.sent_at < b.sent_at ? 1 : -1));
+  const delivered = sends.filter((s) => !s.last_error);
+
+  // Newest first, so the first row per listing holds its latest portal total.
+  const portalByListing = new Map<string, number>();
+  for (const s of delivered) {
+    if (!portalByListing.has(s.property_id)) {
+      portalByListing.set(s.property_id, Number(s.portal_views) || 0);
+    }
   }
-
-  const deliveries = (deliveryRows ?? []) as DbDeliveryRow[];
-  if (deliveries.length === 0) return [];
-
-  // 2) Reports → property ids.
-  const reportIds = Array.from(new Set(deliveries.map((d) => d.report_id)));
-  const { data: reportRows } = await supabase
-    .from("reports")
-    .select("id, property_id, report_token")
-    .in("id", reportIds);
-
-  const propertyIdByReportId = new Map<string, string>();
-  const tokenByReportId = new Map<string, string>();
-  for (const r of (reportRows ?? []) as Array<{
-    id: string;
-    property_id: string;
-    report_token: string;
-  }>) {
-    propertyIdByReportId.set(r.id, r.property_id);
-    tokenByReportId.set(r.id, r.report_token);
-  }
-
-  // 3) Properties — mls + address.
+  const covered = Array.from(portalByListing.keys());
+  const recentRows = sends.slice(0, recentLimit);
   const propertyIds = Array.from(
-    new Set(
-      Array.from(propertyIdByReportId.values()).filter((x) => Boolean(x)),
-    ),
+    new Set([...covered, ...recentRows.map((s) => s.property_id)]),
   );
-  const propertyById = new Map<
-    string,
-    { mls_number: string; address: string | null }
-  >();
-  if (propertyIds.length > 0) {
-    const { data: propertyRows } = await supabase
-      .from("properties")
-      .select("id, mls_number, address")
-      .in("id", propertyIds);
-    for (const p of (propertyRows ?? []) as Array<{
-      id: string;
-      mls_number: string;
-      address: string | null;
-    }>) {
-      propertyById.set(p.id, { mls_number: p.mls_number, address: p.address });
-    }
-  }
 
-  // 4) Fall back to report_recipients when the delivery row doesn't carry
-  //    recipient_name/email directly (link channel deliveries often don't).
-  const reportsNeedingRecipientHydration = reportIds.filter((rid) =>
-    deliveries.some(
-      (d) =>
-        d.report_id === rid &&
-        (d.recipient_name === null || d.recipient_email === null),
-    ),
+  const [props, posts, tokens] = await Promise.all([
+    propertyIds.length
+      ? sb
+          .from("properties")
+          .select("id, mls_number, address, list_price")
+          .in("id", propertyIds)
+      : { data: [] },
+    covered.length
+      ? fetchAllRows<{ metrics: Record<string, unknown> | null }>(
+          "reports/posts",
+          (from, to) =>
+            sb
+              .from("posts")
+              .select("id, metrics")
+              .in("property_id", covered)
+              .order("id", { ascending: true })
+              .range(from, to),
+        )
+      : { data: [], error: null },
+    recentRows.length
+      ? sb
+          .from("reports")
+          .select("id, report_token")
+          .in("id", Array.from(new Set(recentRows.map((s) => s.report_id))))
+      : { data: [] },
+  ]);
+
+  type Prop = {
+    id: string;
+    mls_number: string;
+    address: string | null;
+    list_price: number | null;
+  };
+  const propById = new Map(
+    ((props.data ?? []) as Prop[]).map((p) => [p.id, p]),
   );
-  const recipientHintByReportId = new Map<
-    string,
-    { name: string | null; email: string }
-  >();
-  if (reportsNeedingRecipientHydration.length > 0) {
-    const { data: recipientRows } = await supabase
-      .from("report_recipients")
-      .select("report_id, name, email, created_at")
-      .in("report_id", reportsNeedingRecipientHydration)
-      .order("created_at", { ascending: true });
-    for (const r of (recipientRows ?? []) as Array<{
-      report_id: string;
-      name: string | null;
-      email: string;
-    }>) {
-      if (!recipientHintByReportId.has(r.report_id)) {
-        // First-added recipient wins — typically the seller.
-        recipientHintByReportId.set(r.report_id, {
-          name: r.name,
-          email: r.email,
-        });
-      }
-    }
-  }
+  const tokenByReport = new Map(
+    ((tokens.data ?? []) as { id: string; report_token: string }[]).map((r) => [
+      r.id,
+      r.report_token,
+    ]),
+  );
 
-  // 5) Shape final rows.
-  const out: RecentDeliveryWithAddress[] = deliveries.map((d) => {
-    const propertyId = propertyIdByReportId.get(d.report_id);
-    const property = propertyId ? propertyById.get(propertyId) : undefined;
-    const recipientHint = recipientHintByReportId.get(d.report_id);
-    const recipient_name =
-      d.recipient_name ?? recipientHint?.name ?? "Pending recipient";
-    const recipient_email =
-      d.recipient_email ?? recipientHint?.email ?? "no-recipient@pending";
-
-    return {
-      id: d.id,
-      report_id: d.report_id,
-      mls: property?.mls_number ?? "—",
-      address: property?.address ?? null,
-      recipient_name,
-      recipient_email,
-      channel: d.channel,
-      status: d.status,
-      sent_at: d.sent_at,
-      viewed_at: d.viewed_at,
-      view_count: d.view_count,
-      share_token: d.share_token,
-    };
-  });
-
-  return out;
+  return {
+    activity: {
+      window_days: windowDays,
+      emails_sent: delivered.length,
+      to_agents: delivered.filter((s) => s.audience === "agent").length,
+      to_sellers: delivered.filter((s) => s.audience === "seller").length,
+      not_delivered: sends.length - delivered.length,
+      listings_covered: covered.length,
+      inventory_usd: covered.reduce(
+        (sum, id) => sum + (Number(propById.get(id)?.list_price) || 0),
+        0,
+      ),
+      social_views: posts.data.reduce(
+        (sum, p) => sum + viewsOf(p.metrics ?? {}),
+        0,
+      ),
+      portal_views: Array.from(portalByListing.values()).reduce(
+        (a, b) => a + b,
+        0,
+      ),
+      page_opens: views.data.length,
+    },
+    recent: recentRows.map((s) => {
+      const token = tokenByReport.get(s.report_id);
+      return {
+        id: `${s.audience}-${s.id}`,
+        mls_number: propById.get(s.property_id)?.mls_number ?? null,
+        address: propById.get(s.property_id)?.address ?? null,
+        audience: s.audience,
+        recipient_email: s.recipient_email,
+        sent_at: s.sent_at,
+        error: s.last_error,
+        opens: s.last_error
+          ? 0
+          : views.data.filter(
+              (v) => v.report_id === s.report_id && v.viewed_at >= s.sent_at,
+            ).length,
+        story_url_path: token ? `/home/${token}` : null,
+      };
+    }),
+  };
 }
-
-/**
- * Count of report rows in the database. Cheap query used for the page
- * footnote. Returns 0 on any error.
- */
-export async function countAllReports(): Promise<number> {
-  try {
-    const supabase = createAdminClient();
-    const { count, error } = await supabase
-      .from("reports")
-      .select("id", { count: "exact", head: true });
-    if (error) return 0;
-    return count ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * Count of delivery rows in the database. Cheap query for the page footnote.
- */
-export async function countAllDeliveries(): Promise<number> {
-  try {
-    const supabase = createAdminClient();
-    const { count, error } = await supabase
-      .from("report_deliveries")
-      .select("id", { count: "exact", head: true });
-    if (error) return 0;
-    return count ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-// Unused — kept for type-narrowing exports if needed.
-export type { DbReportRow, DbPropertyMiniRow };

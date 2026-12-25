@@ -291,7 +291,7 @@ export default function MagicDesignModal({
                       onChange={(e) => setEditedCaption(e.target.value)}
                       maxLength={500}
                     />
-                    <div className="mt-1 text-[11px] text-neutral-500">
+                    <div className="mt-1 text-[12px] text-neutral-500">
                       {editedCaption.length} chars · IG cuts at ~125
                     </div>
                   </div>
@@ -313,7 +313,7 @@ export default function MagicDesignModal({
                 </div>
 
                 <div className="flex flex-col items-center">
-                  <div className="text-[11px] font-medium text-neutral-600 mb-1.5 uppercase tracking-wide">
+                  <div className="text-[12px] font-medium text-neutral-600 mb-1.5 uppercase tracking-wide">
                     Hero photo
                   </div>
                   {heroPhoto ? (
@@ -329,7 +329,7 @@ export default function MagicDesignModal({
                       No photo
                     </div>
                   )}
-                  <div className="mt-1.5 text-[11px] text-neutral-500 text-center">
+                  <div className="mt-1.5 text-[12px] text-neutral-500 text-center">
                     #{recommendation.hero_photo_index + 1} of {availablePhotos.length}
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function MagicDesignModal({
               {/* Rationale */}
               {recommendation.rationale ? (
                 <div className="rounded-lg border border-neutral-200 bg-neutral-50/60 p-3 mb-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-neutral-600 mb-1">
+                  <div className="text-[12px] font-semibold uppercase tracking-wide text-neutral-600 mb-1">
                     Why this works
                   </div>
                   <div className="text-xs italic text-neutral-700 leading-relaxed">

@@ -25,7 +25,7 @@ export default function MetricCell({
         className,
       )}
     >
-      <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-neutral-500">
         {icon ? (
           <span className="text-neutral-400" aria-hidden="true">
             {icon}

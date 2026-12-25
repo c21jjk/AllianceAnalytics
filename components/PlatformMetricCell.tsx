@@ -59,13 +59,13 @@ export default function PlatformMetricCell({
           className,
         )}
       >
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-gold-800">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-gold-800">
           Total
         </div>
         <div className="text-lg font-semibold tabular-nums text-neutral-900 leading-tight">
           {formatCompactNumber(totalReach ?? 0)}
         </div>
-        <div className="text-[11px] text-neutral-600 tabular-nums">
+        <div className="text-[12px] text-neutral-600 tabular-nums">
           views · {formatCompactNumber(totalEngagements ?? 0)} engagements
           {engagementRate !== undefined && engagementRate > 0 ? (
             <span className="text-neutral-400">
@@ -91,13 +91,13 @@ export default function PlatformMetricCell({
           className,
         )}
       >
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
           {HEADER[platform]}
         </div>
         <div className="text-sm font-medium text-neutral-500 leading-tight">
           Not posted
         </div>
-        <div className="text-[11px] text-neutral-400">
+        <div className="text-[12px] text-neutral-400">
           on {HEADER[platform]}
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function PlatformMetricCell({
         className,
       )}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
         {HEADER[platform]}
       </div>
       {reachUnavailable ? (
@@ -139,7 +139,7 @@ export default function PlatformMetricCell({
         {formatCompactNumber(reach)}
       </div>
       )}
-      <div className="text-[11px] text-neutral-500 tabular-nums">
+      <div className="text-[12px] text-neutral-500 tabular-nums">
         {PRIMARY_LABEL[platform].toLowerCase()} · {formatCompactNumber(engagements)} engagements
       </div>
     </div>

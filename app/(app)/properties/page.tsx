@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getProperties } from "@/lib/data";
 import {
   formatCompactNumber,
   formatCurrency,
   formatRelativeTime,
 } from "@/lib/format";
 import {
-  normalizeOfficeName,
+  fetchListingsPage,
+  LISTINGS_PAGE_SIZE,
+  type ListingStatusTab,
+  type ListingsPage,
   type PropertySortKey,
 } from "@/lib/data/properties-db";
 import { listOffices } from "@/lib/data/offices";
@@ -34,8 +36,24 @@ const ALLOWED_SORTS: PropertySortKey[] = [
   "dom_desc",
 ];
 
+const STATUS_TABS: Array<{ key: ListingStatusTab; label: string }> = [
+  { key: "active", label: "Active" },
+  { key: "pending", label: "Under contract" },
+  { key: "sold", label: "Sold" },
+  { key: "expired", label: "Expired" },
+  { key: "all", label: "All" },
+];
+
+type Params = {
+  sort?: string;
+  office?: string;
+  q?: string;
+  status?: string;
+  page?: string;
+};
+
 interface PageProps {
-  searchParams: Promise<{ sort?: string; office?: string; q?: string }>;
+  searchParams: Promise<Params>;
 }
 
 export default async function PropertiesPage({ searchParams }: PageProps) {
@@ -43,81 +61,73 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
   if (!profile) redirect("/login");
   const isAdmin = profile.role === "admin";
 
-  const { sort: rawSort, office: rawOffice, q: rawQ } = await searchParams;
-  const sort: PropertySortKey =
-    rawSort && (ALLOWED_SORTS as string[]).includes(rawSort)
-      ? (rawSort as PropertySortKey)
-      : "newest";
-  const officeFilter = rawOffice && rawOffice.length > 0 ? rawOffice : null;
-  const queryRaw = (rawQ ?? "").trim();
-  const queryLower = queryRaw.toLowerCase();
+  const params = await searchParams;
+  const sort: PropertySortKey = (ALLOWED_SORTS as string[]).includes(
+    params.sort ?? "",
+  )
+    ? (params.sort as PropertySortKey)
+    : "newest";
+  const office = params.office ? params.office : null;
+  const q = (params.q ?? "").trim();
+  // A search with no tab picked looks everywhere, so a sold address is found.
+  const status: ListingStatusTab =
+    STATUS_TABS.find((t) => t.key === params.status)?.key ??
+    (q ? "all" : "active");
 
-  const [allProperties, offices] = await Promise.all([
-    getProperties({ sort, office: officeFilter }),
-    // 2026-05-31 — Office filter chips are the curated C21 office roster
-    // (the `offices` table), NOT distinct office names off the listing feed.
-    // The feed-derived list leaked non-C21 co-listing offices (e.g. "Keller
-    // Williams Realty - Washington Twp") and Paragon junk codes (e.g. "S104i"),
-    // and dropped C21 offices with no current active listings (LBI, Medford,
-    // etc.). `office.name` equals normalizeOfficeName() output, so the
-    // `?office=` filter still resolves correctly for offices that have listings.
+  const [listings, offices] = await Promise.all([
+    fetchListingsPage({
+      status,
+      sort,
+      office,
+      q,
+      page: Number.parseInt(params.page ?? "1", 10) || 1,
+    }),
     listOffices(),
   ]);
-  const officeLabels = offices
-    .map((o) => o.name)
-    .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
-    .sort((a, b) => a.localeCompare(b));
+  const officeLabels = offices.map((o) => o.name).filter(Boolean);
 
-  // In-memory text filter — runs against MLS, address, city, agent. Inventory
-  // is ~21 today (cap 500 from the fetcher), so this is fine; revisit if we
-  // start dealing with thousands.
-  const properties = queryLower.length === 0
-    ? allProperties
-    : allProperties.filter((p) => {
-        const haystack = [
-          p.mls_number,
-          p.address,
-          p.city,
-          p.state,
-          p.zip,
-          p.agent_name,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(queryLower);
-      });
-
-  // Batch-fetch the 5-portal strip for every listing on screen. Single
-  // round-trip against v_listing_portal_metrics_unified — avoids N+1.
-  // Window defaults to "since listing_date" per project policy: sellers
-  // care about lifetime exposure of the listing, not a rolling window.
-  const stripCandidates = properties
-    .filter(
-      (p): p is typeof p & { source_mls: "cmc" | "sjsr" } =>
-        p.source_mls === "cmc" || p.source_mls === "sjsr",
-    )
-    .map((p) => ({
-      mls_number: p.mls_number,
-      source_mls: p.source_mls,
-      listing_date: p.listing_date ?? null,
-    }));
-
-  let portalStripsByKey: Map<string, PortalStrip> = new Map();
+  let portalStrips: Map<string, PortalStrip> = new Map();
   try {
-    portalStripsByKey = await fetchPortalStripsForListings(stripCandidates);
+    portalStrips = await fetchPortalStripsForListings(
+      listings.rows.flatMap((p) =>
+        p.source_mls === "cmc" ||
+        p.source_mls === "sjsr" ||
+        p.source_mls === "bright"
+          ? [
+              {
+                mls_number: p.mls_number,
+                source_mls: p.source_mls,
+                listing_date: p.listing_date,
+              },
+            ]
+          : [],
+      ),
+    );
   } catch (e) {
-    // Non-fatal — listings render without the strip rather than 500'ing
-    // the whole /properties view if the portal-metrics table is misbehaving.
+    // Cards render without the strip rather than failing the page.
     console.warn("portal strips batch fetch failed:", (e as Error).message);
   }
+
+  const hrefWith = (patch: Partial<Record<keyof Params, string>>): string => {
+    const next = new URLSearchParams();
+    const merged: Partial<Record<keyof Params, string>> = {
+      status: params.status,
+      office: office ?? undefined,
+      q: q || undefined,
+      sort: params.sort,
+      ...patch,
+    };
+    for (const [k, v] of Object.entries(merged)) if (v) next.set(k, v);
+    const qs = next.toString();
+    return qs ? `/properties?${qs}` : "/properties";
+  };
+  const first = (listings.page - 1) * LISTINGS_PAGE_SIZE + 1;
+  const last = first + listings.rows.length - 1;
 
   return (
     <div>
       <PageHeader
-        eyebrow={`Active inventory · ${properties.length} ${properties.length === 1 ? "listing" : "listings"}${officeFilter ? ` · ${officeFilter}` : ""}${queryRaw ? ` · search "${queryRaw}"` : ""}`}
         title="Listings"
-        description="Every active Century 21 Alliance listing tracked here. CMC and SJSR feeds auto-populate via RETS sync."
         actions={
           isAdmin ? (
             <Link
@@ -131,64 +141,126 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
         }
       />
 
-      {/* Search row sits ABOVE the filter row so it's the first thing the
-          eye lands on — easier to find a specific MLS that way. */}
-      <div className="mt-2 mb-3">
-        <PropertySearchBox initialValue={queryRaw} />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <PropertyOfficeFilter options={officeLabels} value={officeFilter} />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <PropertySearchBox initialValue={q} />
         <PropertySortDropdown value={sort} />
       </div>
 
-      {properties.length === 0 ? (
+      <nav
+        aria-label="Listing status"
+        className="mb-3 flex items-center gap-1 overflow-x-auto border-b border-neutral-200"
+      >
+        {STATUS_TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={hrefWith({ status: t.key })}
+            aria-current={t.key === status ? "page" : undefined}
+            className={
+              "whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors " +
+              (t.key === status
+                ? "border-gold-500 text-neutral-900"
+                : "border-transparent text-neutral-600 hover:text-neutral-900")
+            }
+          >
+            {t.label}{" "}
+            <span className="tabular-nums text-neutral-500">
+              {listings.counts[t.key]}
+            </span>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="mb-4">
+        <PropertyOfficeFilter options={officeLabels} value={office} />
+      </div>
+
+      {listings.rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-10 text-center">
           <div className="text-sm font-medium text-neutral-900">
-            {queryRaw
-              ? `No listings match "${queryRaw}"`
-              : officeFilter
-                ? `No listings for ${officeFilter}`
-                : "No listings yet"}
+            {q ? `No listings match "${q}"` : "No listings here"}
           </div>
-          <p className="mt-1 text-sm text-neutral-500 max-w-md mx-auto">
-            {queryRaw
-              ? "Try a different MLS, address, city, or agent."
-              : officeFilter
-                ? "Try clearing the office filter or running a fresh RETS sync."
-                : "Once RETS sync runs, properties will land here. Each card rolls up the social posts linked to that listing."}
-          </p>
+          {q || office ? (
+            <Link
+              href="/properties"
+              className="mt-2 inline-block text-sm font-medium text-gold-700 hover:text-gold-800"
+            >
+              Clear filters
+            </Link>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-2.5">
-          {properties.map((p) => (
+          {listings.rows.map((p) => (
             <PropertyCard
-              key={p.mls_number}
+              key={p.id}
               property={p}
               isAdmin={isAdmin}
               portalStrip={
-                p.source_mls === "cmc" || p.source_mls === "sjsr"
-                  ? portalStripsByKey.get(`${p.source_mls}|${p.mls_number}`) ?? null
-                  : null
+                portalStrips.get(`${p.source_mls}|${p.mls_number}`) ?? null
               }
             />
           ))}
         </div>
       )}
 
-      <div className="mt-6 text-xs text-neutral-500">
-        See the{" "}
-        <Link href="/reports" className="text-gold-700 hover:text-gold-800 font-medium">
-          company-wide rollup
-        </Link>
-        .
-      </div>
+      {listings.total > 0 ? (
+        <div className="mt-6 flex items-center justify-between gap-3 text-sm text-neutral-600">
+          <span className="tabular-nums">
+            {first} to {last} of {listings.total}
+          </span>
+          {listings.page_count > 1 ? (
+            <div className="flex items-center gap-2">
+              <PageLink
+                href={hrefWith({ page: String(listings.page - 1) })}
+                disabled={listings.page <= 1}
+              >
+                Previous
+              </PageLink>
+              <PageLink
+                href={hrefWith({ page: String(listings.page + 1) })}
+                disabled={listings.page >= listings.page_count}
+              >
+                Next
+              </PageLink>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
 
+function PageLink({
+  href,
+  disabled,
+  children,
+}: {
+  href: string;
+  disabled: boolean;
+  children: React.ReactNode;
+}) {
+  if (disabled) {
+    return (
+      <span
+        aria-disabled="true"
+        className="rounded-md border border-neutral-200 px-3 py-1.5 text-neutral-300"
+      >
+        {children}
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={href}
+      className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:border-gold-400"
+    >
+      {children}
+    </Link>
+  );
+}
+
 interface PropertyCardProps {
-  property: Awaited<ReturnType<typeof getProperties>>[number];
+  property: ListingsPage["rows"][number];
   isAdmin: boolean;
   /** 5-slot portal strip data, or null when no ListTrac coverage. */
   portalStrip: PortalStrip | null;
@@ -206,7 +278,6 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
   const synced = property.updated_at ? new Date(property.updated_at) : null;
   const syncedOk =
     synced && !Number.isNaN(synced.getTime()) && synced.getTime() > 0;
-  const officeLabel = normalizeOfficeName(property.listing_office_name);
   const bathsDisplay = formatBaths(
     property.bathrooms_full,
     property.bathrooms_half,
@@ -246,7 +317,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
             {property.is_coming_soon ? <ComingSoonPill /> : null}
           </span>
           {property.source_mls ? (
-            <span className="absolute top-1.5 right-1.5 inline-flex items-center rounded-md bg-neutral-900/85 backdrop-blur px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+            <span className="absolute top-1.5 right-1.5 inline-flex items-center rounded-md bg-neutral-900/85 backdrop-blur px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
               {property.source_mls.toUpperCase()}
             </span>
           ) : null}
@@ -257,7 +328,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
           {/* Top row — MLS#, address/city, price */}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-neutral-500">
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-neutral-500">
                 <span className="font-mono">MLS {property.mls_number}</span>
                 {property.property_type ? (
                   <>
@@ -272,7 +343,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
                 {property.address ?? "—"}
               </h3>
               {cityState ? (
-                <div className="text-[11px] text-neutral-500 truncate">
+                <div className="text-[12px] text-neutral-500 truncate">
                   {cityState}
                 </div>
               ) : null}
@@ -283,7 +354,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
                   {formatCurrency(Number(property.list_price))}
                 </div>
                 {property.dom_days !== null ? (
-                  <div className="text-[10px] text-neutral-500 uppercase tracking-wide">
+                  <div className="text-[11px] text-neutral-500 uppercase tracking-wide">
                     {property.dom_days}d on market
                   </div>
                 ) : null}
@@ -302,7 +373,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
                 <FactPill label={`${property.dom_days}d`} muted />
               ) : null}
             </div>
-            <div className="text-[11px] text-neutral-600 truncate flex items-center gap-3 min-w-0">
+            <div className="text-[12px] text-neutral-600 truncate flex items-center gap-3 min-w-0">
               {property.agent_name ? (
                 <span className="truncate">
                   <span className="text-neutral-400 mr-1">Agent</span>
@@ -311,8 +382,13 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
               ) : null}
               <span className="truncate">
                 <span className="text-neutral-400 mr-1">Office</span>
-                {officeLabel}
+                {property.office_label}
               </span>
+              {property.buyer_side ? (
+                <span className="shrink-0 rounded-md bg-neutral-100 px-1.5 py-0.5 font-medium text-neutral-700">
+                  Buyer side
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -320,7 +396,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
               eat the click. Compact button-style summary. */}
           {property.public_remarks ? (
             <details className="mt-2 pointer-events-auto group/remarks">
-              <summary className="inline-flex items-center gap-1 text-[10.5px] font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer select-none list-none">
+              <summary className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer select-none list-none">
                 <ChevronToggle />
                 <span className="group-open/remarks:hidden">MLS remarks</span>
                 <span className="hidden group-open/remarks:inline">
@@ -345,7 +421,7 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
 
           {/* Footer — stats inline + meta + open */}
           <div className="mt-2.5 pt-2 border-t border-neutral-100 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-4 text-[11px]">
+            <div className="flex items-center gap-4 text-[12px]">
               <InlineStat
                 label="Posts"
                 value={property.post_count.toString()}
@@ -355,11 +431,11 @@ function PropertyCard({ property, isAdmin, portalStrip }: PropertyCardProps) {
                 value={formatCompactNumber(property.total_reach)}
               />
               <InlineStat
-                label="Eng"
+                label="Engagements"
                 value={formatCompactNumber(property.total_engagements)}
               />
             </div>
-            <div className="flex items-center gap-3 text-[11px]">
+            <div className="flex items-center gap-3 text-[12px]">
               <span className="text-neutral-400">
                 {syncedOk
                   ? `Updated ${formatRelativeTime(property.updated_at)}`
@@ -397,7 +473,7 @@ function FactPill({ label, muted }: { label: string; muted?: boolean }) {
   return (
     <span
       className={
-        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums " +
+        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums " +
         (muted
           ? "bg-neutral-50 text-neutral-600 ring-neutral-200"
           : "bg-gold-50 text-gold-800 ring-gold-200")
@@ -411,7 +487,7 @@ function FactPill({ label, muted }: { label: string; muted?: boolean }) {
 function InlineStat({ label, value }: { label: string; value: string }) {
   return (
     <span className="inline-flex items-baseline gap-1 tabular-nums">
-      <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
         {label}
       </span>
       <span className="text-sm font-semibold text-neutral-900">{value}</span>
@@ -428,7 +504,7 @@ const STATUS_CLASS: Record<string, string> = {
 
 function ComingSoonPill() {
   return (
-    <span className="shrink-0 inline-flex items-center rounded-full ring-1 px-1.5 py-0.5 text-[9.5px] font-semibold backdrop-blur bg-neutral-900/90 text-gold-400 ring-neutral-700">
+    <span className="shrink-0 inline-flex items-center rounded-full ring-1 px-1.5 py-0.5 text-[10px] font-semibold backdrop-blur bg-neutral-900/90 text-gold-400 ring-neutral-700">
       Coming Soon
     </span>
   );
@@ -437,11 +513,14 @@ function ComingSoonPill() {
 function StatusPill({ status }: { status: string }) {
   const cls =
     STATUS_CLASS[status] ?? "bg-neutral-100/95 text-neutral-700 ring-neutral-200";
-  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  const label =
+    status === "pending"
+      ? "Under contract"
+      : status.charAt(0).toUpperCase() + status.slice(1);
   return (
     <span
       className={
-        "shrink-0 inline-flex items-center rounded-full ring-1 px-1.5 py-0.5 text-[9.5px] font-semibold backdrop-blur " +
+        "shrink-0 inline-flex items-center rounded-full ring-1 px-1.5 py-0.5 text-[10px] font-semibold backdrop-blur " +
         cls
       }
     >

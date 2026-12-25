@@ -84,7 +84,7 @@ export default function MlsFeedSyncNow({
         <div className="flex items-center gap-2">
           <span
             className={clsx(
-              "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium",
+              "inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-medium",
               pillClass,
             )}
           >

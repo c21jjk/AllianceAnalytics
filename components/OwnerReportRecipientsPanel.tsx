@@ -208,7 +208,7 @@ export default function OwnerReportRecipientsPanel({
             Send cadence
           </label>
           {cadencePending ? (
-            <span className="text-[11px] text-neutral-500">Saving…</span>
+            <span className="text-[12px] text-neutral-500">Saving…</span>
           ) : null}
         </div>
         <select
@@ -226,7 +226,7 @@ export default function OwnerReportRecipientsPanel({
             </option>
           ))}
         </select>
-        <p className="mt-1.5 text-[11px] text-neutral-500">
+        <p className="mt-1.5 text-[12px] text-neutral-500">
           {cadence === "none" ? (
             <>
               Reports won&apos;t auto-send. Use{" "}

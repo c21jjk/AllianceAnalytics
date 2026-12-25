@@ -30,6 +30,7 @@ export default function PropertySortDropdown({ value }: Props) {
     const url = new URLSearchParams(params.toString());
     if (next === "newest") url.delete("sort");
     else url.set("sort", next);
+    url.delete("page");
     startTransition(() => {
       const qs = url.toString();
       // Preserve scroll so sort changes don't jump back to top of list.

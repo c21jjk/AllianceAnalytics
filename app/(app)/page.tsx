@@ -252,7 +252,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             canSync={profile.role === "admin"}
           />
           <span
-            className="text-[11px] text-neutral-400"
+            className="text-[12px] text-neutral-400"
             title="Auto-sync runs every 4 hours via pg_cron — IG :05, FB :15, TT :25, MLS-CMC :35, MLS-SJSR :45 (UTC). Hover a pill to see when each feed last completed."
           >
             auto 4h

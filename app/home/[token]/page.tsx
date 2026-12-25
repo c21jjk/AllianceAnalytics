@@ -132,8 +132,7 @@ export default async function OwnerStoryPage({ params }: PageProps) {
   // story still renders.
   let portalStrip: PortalStrip | null = null;
   if (
-    data.listing.source_mls === "cmc" ||
-    data.listing.source_mls === "sjsr"
+    data.listing.source_mls === "cmc" || data.listing.source_mls === "sjsr" || data.listing.source_mls === "bright"
   ) {
     try {
       portalStrip = await fetchPortalStrip(

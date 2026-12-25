@@ -246,7 +246,7 @@ export default function CustomTemplatesTable(
                             loading="lazy"
                           />
                         ) : (
-                          <div className="flex h-16 w-16 items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 text-[10px] text-neutral-400">
+                          <div className="flex h-16 w-16 items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 text-[11px] text-neutral-400">
                             no preview
                           </div>
                         )}
@@ -303,11 +303,11 @@ export default function CustomTemplatesTable(
                       </td>
                       <td className="px-3 py-2 align-middle">
                         {t.is_default ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-800">
                             Default
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-neutral-600">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-neutral-600">
                             Custom
                           </span>
                         )}

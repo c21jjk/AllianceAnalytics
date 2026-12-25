@@ -50,7 +50,7 @@ export default async function InterceptedPostDetailPage({ params }: PageProps) {
       .maybeSingle();
     if (
       propRow &&
-      (propRow.source_mls === "cmc" || propRow.source_mls === "sjsr")
+      (propRow.source_mls === "cmc" || propRow.source_mls === "sjsr" || propRow.source_mls === "bright")
     ) {
       try {
         portalStripData = await fetchPortalStrip(
@@ -69,10 +69,10 @@ export default async function InterceptedPostDetailPage({ params }: PageProps) {
       {portalStripData?.has_data ? (
         <div className="mb-4 rounded-xl border border-neutral-200 bg-white shadow-card p-3">
           <div className="flex items-center justify-between gap-3 mb-2">
-            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
               Portal traffic since listing
             </h3>
-            <span className="text-[10px] text-neutral-500 tabular-nums">
+            <span className="text-[11px] text-neutral-500 tabular-nums">
               {portalStripData.total_views.toLocaleString()} views ·{" "}
               {portalStripData.window_days}d
             </span>

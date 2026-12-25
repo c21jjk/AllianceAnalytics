@@ -27,7 +27,7 @@ export default function ComingSoonBanner({
     return (
       <div
         className={clsx(
-          "absolute inset-x-0 top-0 z-10 text-center text-[7.5px] font-bold uppercase tracking-wide leading-tight py-0.5",
+          "absolute inset-x-0 top-0 z-10 text-center text-[10px] font-bold uppercase tracking-wide leading-tight py-0.5",
           "bg-neutral-900/85 text-gold-400 backdrop-blur-[1px]",
           className,
         )}
@@ -48,7 +48,7 @@ export default function ComingSoonBanner({
     >
       <div
         className={clsx(
-          "absolute text-center text-[11px] font-bold uppercase tracking-wider shadow-lg",
+          "absolute text-center text-[12px] font-bold uppercase tracking-wider shadow-lg",
           "py-1.5 left-[-42px] top-[26px] w-[170px] -rotate-45",
           "bg-neutral-900/90 text-gold-400",
         )}

@@ -184,7 +184,7 @@ export default function MetricDetailDialog({
           {!detail && !error ? <LoadingSkeleton /> : null}
           {detail && !error ? <DetailBody detail={detail} /> : null}
           {isPending && detail ? (
-            <div className="text-[11px] text-neutral-400 mt-2">Refreshing…</div>
+            <div className="text-[12px] text-neutral-400 mt-2">Refreshing…</div>
           ) : null}
         </div>
       </div>
@@ -709,7 +709,7 @@ function Heatmap({ heatmap, max }: { heatmap: number[][]; max: number }) {
   const safeMax = max > 0 ? max : 1;
   return (
     <div className="overflow-x-auto">
-      <table className="text-[10px] tabular-nums">
+      <table className="text-[11px] tabular-nums">
         <thead>
           <tr>
             <th className="w-8" />
@@ -910,7 +910,7 @@ function SummaryRow({ items }: { items: SummaryItem[] }) {
           key={it.label}
           className="rounded-xl bg-neutral-50 ring-1 ring-neutral-200 px-3 py-2.5"
         >
-          <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
             {it.label}
           </div>
           <div className="text-lg font-semibold text-neutral-900 tabular-nums leading-tight mt-0.5">
@@ -919,7 +919,7 @@ function SummaryRow({ items }: { items: SummaryItem[] }) {
           {it.delta ? (
             <div
               className={clsx(
-                "text-[11px] mt-0.5 tabular-nums",
+                "text-[12px] mt-0.5 tabular-nums",
                 it.delta.tone === "up"
                   ? "text-emerald-600"
                   : it.delta.tone === "down"
@@ -950,7 +950,7 @@ function ChartCard({
       <div className="flex items-baseline justify-between gap-2 mb-3">
         <h3 className="text-sm font-semibold text-neutral-800">{title}</h3>
         {subtitle ? (
-          <span className="text-[11px] text-neutral-500 truncate">{subtitle}</span>
+          <span className="text-[12px] text-neutral-500 truncate">{subtitle}</span>
         ) : null}
       </div>
       {children}
@@ -975,7 +975,7 @@ function NumericTooltip({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-md bg-white shadow-md ring-1 ring-neutral-200 px-2.5 py-1.5 text-[11px]">
+    <div className="rounded-md bg-white shadow-md ring-1 ring-neutral-200 px-2.5 py-1.5 text-[12px]">
       <div className="font-medium text-neutral-700 mb-0.5">{label}</div>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-1.5 tabular-nums">
@@ -1005,7 +1005,7 @@ function PercentTooltip({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-md bg-white shadow-md ring-1 ring-neutral-200 px-2.5 py-1.5 text-[11px]">
+    <div className="rounded-md bg-white shadow-md ring-1 ring-neutral-200 px-2.5 py-1.5 text-[12px]">
       <div className="font-medium text-neutral-700 mb-0.5">{label}</div>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-1.5 tabular-nums">
@@ -1070,7 +1070,7 @@ function TopPostsTable({
               ) : null}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 text-[11px] text-neutral-500 mb-0.5">
+              <div className="flex items-center gap-2 text-[12px] text-neutral-500 mb-0.5">
                 <span
                   className="inline-block w-1.5 h-1.5 rounded-full"
                   style={{ background: PLATFORM_COLORS[p.platform] }}
@@ -1090,7 +1090,7 @@ function TopPostsTable({
               <div className="text-sm font-semibold text-neutral-900 tabular-nums">
                 {formatNumber(p[metricKey])}
               </div>
-              <div className="text-[10px] uppercase tracking-wide text-neutral-500">
+              <div className="text-[11px] uppercase tracking-wide text-neutral-500">
                 {metricLabel}
               </div>
               {p.permalink ? (
@@ -1098,7 +1098,7 @@ function TopPostsTable({
                   href={p.permalink}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[10px] text-gold-600 underline hover:text-gold-700"
+                  className="text-[11px] text-gold-600 underline hover:text-gold-700"
                 >
                   Open
                 </a>

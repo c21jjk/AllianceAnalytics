@@ -8,8 +8,6 @@ import {
   postsForMls,
 } from "@/lib/fixtures/posts";
 import type {
-  FetchPropertiesOptions,
-  PropertySummary,
 } from "./properties-db";
 
 /**
@@ -84,80 +82,6 @@ export async function getPostById(id: string): Promise<Post | undefined> {
     console.error("getPostById: falling back to fixtures —", e);
     return findFixturePost(id);
   }
-}
-
-/**
- * Property summaries for the /properties index. Live DB rows when present;
- * fixture fallback when the DB has nothing yet (cold-start case).
- *
- * Detail page (`/properties/[mls]`) is still on fixtures — when it migrates
- * we'll add a `getPropertyByMls` here too.
- */
-export async function getProperties(
-  opts: FetchPropertiesOptions = {},
-): Promise<PropertySummary[]> {
-  if (isForcedFixtures()) return fixturePropertySummaries();
-  try {
-    const { fetchProperties } = await import("./properties-db");
-    const rows = await fetchProperties(opts);
-    // When a filter is active and returns zero, return zero — don't fall
-    // back to fixtures (the empty state is the correct answer).
-    if (rows.length === 0 && !opts.office && !opts.sort) {
-      return fixturePropertySummaries();
-    }
-    return rows;
-  } catch (e) {
-    console.error("getProperties: falling back to fixtures —", e);
-    return fixturePropertySummaries();
-  }
-}
-
-/**
- * Build PropertySummary[] from fixtures so the cold-start /properties index
- * still has something to render on a brand-new install.
- */
-function fixturePropertySummaries(): PropertySummary[] {
-  return Object.values(PROPERTIES_BY_MLS).map((p) => {
-    const posts = postsForMls(p.mls);
-    const totalReach = posts.reduce((s, post) => s + post.metrics.reach, 0);
-    const totalEngagements = posts.reduce(
-      (s, post) =>
-        s +
-        post.metrics.likes +
-        post.metrics.comments +
-        post.metrics.shares +
-        post.metrics.saves,
-      0,
-    );
-    return {
-      id: p.mls, // fixtures don't have a uuid; mls doubles as the id
-      mls_number: p.mls,
-      address: p.address ?? null,
-      city: null,
-      state: null,
-      zip: null,
-      list_price: p.list_price ?? null,
-      listing_date: null,
-      agent_name: null,
-      agent_email: null,
-      agent_phone: null,
-      hero_image_url: p.hero_image_url ?? null,
-      is_coming_soon: false,
-      status: "active" as const,
-      source_mls: null,
-      listing_office_name: null,
-      dom_days: null,
-      property_type: null,
-      bedrooms: null,
-      bathrooms_full: null,
-      bathrooms_half: null,
-      public_remarks: null,
-      post_count: posts.length,
-      total_reach: totalReach,
-      total_engagements: totalEngagements,
-      updated_at: new Date(0).toISOString(),
-    };
-  });
 }
 
 /**

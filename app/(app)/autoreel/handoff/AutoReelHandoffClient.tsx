@@ -178,13 +178,13 @@ export default function AutoReelHandoffClient({
                         {r.address ?? r.mls_number}
                         {r.city ? <span className="text-neutral-500">, {r.city}</span> : null}
                       </span>
-                      <span className="block text-[11px] text-neutral-500">
+                      <span className="block text-[12px] text-neutral-500">
                         #{r.mls_number}
                         {r.status ? ` · ${r.status}` : ""}
                       </span>
                     </span>
                     {busyMls === r.mls_number ? (
-                      <span className="ml-auto text-[11px] text-neutral-500 shrink-0">
+                      <span className="ml-auto text-[12px] text-neutral-500 shrink-0">
                         Importing…
                       </span>
                     ) : null}

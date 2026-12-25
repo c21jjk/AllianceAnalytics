@@ -152,7 +152,7 @@ export default function BuildingsAdminPanel({
                 </div>
               </div>
               <table className="w-full text-sm">
-                <thead className="border-b border-neutral-100 text-left text-[11px] uppercase tracking-wider text-neutral-500">
+                <thead className="border-b border-neutral-100 text-left text-[12px] uppercase tracking-wider text-neutral-500">
                   <tr>
                     <th className="px-4 py-2 font-medium">MLS#</th>
                     <th className="px-4 py-2 font-medium">Status</th>
@@ -166,12 +166,12 @@ export default function BuildingsAdminPanel({
                       <td className="px-4 py-2.5 font-mono text-xs text-neutral-800">
                         {m.mls_number}
                         {m.is_primary ? (
-                          <span className="ml-1.5 rounded bg-gold-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-gold-800">
+                          <span className="ml-1.5 rounded bg-gold-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-800">
                             primary
                           </span>
                         ) : null}
                         {m.source_mls ? (
-                          <span className="ml-1 text-[9px] uppercase text-neutral-400">
+                          <span className="ml-1 text-[10px] uppercase text-neutral-400">
                             {m.source_mls}
                           </span>
                         ) : null}

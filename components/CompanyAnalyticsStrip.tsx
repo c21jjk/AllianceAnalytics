@@ -150,7 +150,7 @@ function FollowersTile({
         onClick={onClick}
         className="text-left rounded-xl border border-neutral-200 bg-white shadow-card px-3 py-2.5 hover:ring-2 hover:ring-gold-400/40 hover:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-500 transition-shadow"
       >
-        <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+        <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
           Followers
         </div>
         <div className="text-sm text-neutral-400 mt-1">
@@ -181,17 +181,17 @@ function FollowersTile({
       aria-label="Open followers detail"
       className="text-left rounded-xl border border-neutral-200 bg-white shadow-card px-3 py-2.5 hover:ring-2 hover:ring-gold-400/40 hover:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-500 transition-shadow"
     >
-      <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
         Followers
       </div>
       <div className="text-xl font-semibold text-neutral-900 leading-tight tabular-nums">
         {formatCompactNumber(total)}
       </div>
-      <div className={clsx("text-[11px] mt-1 truncate", tone)}>
+      <div className={clsx("text-[12px] mt-1 truncate", tone)}>
         <span className="font-medium">{deltaText}</span>{" "}
         <span className="text-neutral-400">vs prior period</span>
       </div>
-      <div className="text-[10px] text-neutral-500 mt-1.5 flex items-center gap-1.5 tabular-nums">
+      <div className="text-[11px] text-neutral-500 mt-1.5 flex items-center gap-1.5 tabular-nums">
         <FollowerCell label="FB" cell={followers.facebook} />
         <span className="text-neutral-300">·</span>
         <FollowerCell label="IG" cell={followers.instagram} />
@@ -273,7 +273,7 @@ function Tile({
     >
       <div className="flex items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
             {label}
           </div>
           <div className="text-xl font-semibold text-neutral-900 leading-tight tabular-nums">
@@ -284,7 +284,7 @@ function Tile({
           <Sparkline values={series} className="text-gold-500" />
         ) : null}
       </div>
-      <div className={clsx("text-[11px] mt-1 truncate", tone)} title={deltaLabel}>
+      <div className={clsx("text-[12px] mt-1 truncate", tone)} title={deltaLabel}>
         <span className="font-medium">{deltaText}</span>{" "}
         <span className="text-neutral-400">{deltaLabel}</span>
       </div>
@@ -308,7 +308,7 @@ function PlatformMiniRow({
   const ig = readPlatformValue(platforms.instagram, kind);
   const tt = readPlatformValue(platforms.tiktok, kind);
   return (
-    <div className="text-[10px] text-neutral-500 mt-1.5 flex items-center gap-1.5 tabular-nums">
+    <div className="text-[11px] text-neutral-500 mt-1.5 flex items-center gap-1.5 tabular-nums">
       <PlatformCell label="FB" value={fb} kind={kind} />
       <span className="text-neutral-300">·</span>
       <PlatformCell label="IG" value={ig} kind={kind} />

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useShowMore } from "./ShowMore";
+import { officeName } from "@/lib/office-names";
 import type { PriceChangeMilestone } from "@/lib/data/price-changes";
 import { formatCurrency } from "@/lib/format";
 import { MILESTONE_FLOOR_EMPTY_COPY } from "@/lib/dashboard-window";
@@ -62,7 +64,8 @@ export default function PriceChangeRow({
   }
 
   const noun = listings.length === 1 ? "reduction" : "reductions";
-  const scope = officeShortCode ? ` (${officeShortCode})` : "";
+  const { visible, moreButton } = useShowMore(listings, 5);
+  const scope = officeShortCode ? ` (${officeName(officeShortCode)})` : "";
 
   const body = (
     <div id="price-changes-body" className="mt-3">
@@ -71,8 +74,9 @@ export default function PriceChangeRow({
           {MILESTONE_FLOOR_EMPTY_COPY}
         </div>
       ) : (
+        <>
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {listings.map((listing, idx) => (
+          {visible.map((listing, idx) => (
             <li key={listing.id}>
               <MilestoneListingRow
                 listing={listing}
@@ -88,6 +92,8 @@ export default function PriceChangeRow({
             </li>
           ))}
         </ul>
+        {moreButton}
+        </>
       )}
     </div>
   );
@@ -115,7 +121,7 @@ export default function PriceChangeRow({
               </span>
               {freshCount > 0 ? <FreshBadge count={freshCount} /> : null}
               {collapsed && freshCount === 0 ? (
-                <span className="inline-flex items-center rounded-full bg-rose-200/70 ring-1 ring-rose-300 px-2 py-0.5 text-[11px] font-medium text-rose-800 tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-rose-200/70 ring-1 ring-rose-300 px-2 py-0.5 text-[12px] font-medium text-rose-800 tabular-nums">
                   {listings.length}
                 </span>
               ) : null}
@@ -138,7 +144,7 @@ export default function PriceChangeRow({
           >
             <RoundupGlyph />
             <span className="hidden sm:inline">Build Roundup</span>
-            <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
+            <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
               {listings.length}
             </span>
           </Link>
@@ -162,13 +168,13 @@ function DropLine({ listing }: { listing: PriceChangeMilestone }) {
     <div
       style={{
         marginTop: 2,
-        fontSize: 11,
+        fontSize: 12,
         whiteSpace: "nowrap",
         overflow: "hidden",
         textOverflow: "ellipsis",
       }}
     >
-      <span style={{ color: "#a3a3a3", textDecoration: "line-through" }}>
+      <span style={{ color: "#6b6b67", textDecoration: "line-through" }}>
         {formatCurrency(listing.previous_price)}
       </span>
       <span style={{ color: "#d4d4d4" }}> → </span>
@@ -183,7 +189,7 @@ function DropLine({ listing }: { listing: PriceChangeMilestone }) {
         </span>
       ) : null}
       {listing.reduction_count > 1 ? (
-        <span style={{ color: "#737373" }}>
+        <span style={{ color: "#525250" }}>
           {" "}
           · {listing.reduction_count} cuts
         </span>
@@ -217,7 +223,7 @@ function RoundupGlyph() {
 function FreshBadge({ count }: { count: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-800 tabular-nums"
+      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[12px] font-semibold text-gold-800 tabular-nums"
       aria-label={`${count} new in the last 24 hours`}
     >
       <span

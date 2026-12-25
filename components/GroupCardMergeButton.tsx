@@ -23,7 +23,7 @@ export default function GroupCardMergeButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 underline-offset-2 hover:underline"
+        className="text-[12px] font-medium text-neutral-500 hover:text-neutral-900 underline-offset-2 hover:underline"
       >
         Merge with...
       </button>

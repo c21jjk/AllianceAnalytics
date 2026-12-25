@@ -127,13 +127,13 @@ export default function GroupDetailBody({
               ))}
               {group.is_locked ? (
                 <span
-                  className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600"
+                  className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600"
                   title="This campaign was manually merged and is locked from the auto-grouper."
                 >
                   Manual merge
                 </span>
               ) : orderedPostings.length > 1 ? (
-                <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600">
+                <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600">
                   Auto-merged
                 </span>
               ) : null}
@@ -148,13 +148,13 @@ export default function GroupDetailBody({
                   <PropertyChip property={group.property} />
                 ) : null}
                 {group.agent_name ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] font-medium text-neutral-700">
                     <PersonIcon />
                     {group.agent_name}
                   </span>
                 ) : null}
                 {group.category ? (
-                  <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700 capitalize">
+                  <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] font-medium text-neutral-700 capitalize">
                     {group.category.replace("_", " ")}
                   </span>
                 ) : null}
@@ -172,13 +172,13 @@ export default function GroupDetailBody({
                 {hashtags.slice(0, 12).map((h) => (
                   <span
                     key={h}
-                    className="inline-flex items-center rounded-md bg-neutral-50 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] text-neutral-600"
+                    className="inline-flex items-center rounded-md bg-neutral-50 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] text-neutral-600"
                   >
                     {h}
                   </span>
                 ))}
                 {hashtags.length > 12 ? (
-                  <span className="text-[11px] text-neutral-400 self-center">
+                  <span className="text-[12px] text-neutral-400 self-center">
                     +{hashtags.length - 12}
                   </span>
                 ) : null}
@@ -197,7 +197,7 @@ export default function GroupDetailBody({
           <h3 className="text-sm font-semibold text-neutral-900">
             Per-platform performance
           </h3>
-          <span className="text-[11px] text-neutral-500 uppercase tracking-wide">
+          <span className="text-[12px] text-neutral-500 uppercase tracking-wide">
             {orderedPostings.length} platform
             {orderedPostings.length === 1 ? "" : "s"}
           </span>
@@ -220,7 +220,7 @@ export default function GroupDetailBody({
           <h3 className="text-sm font-semibold text-neutral-900">
             Campaign totals
           </h3>
-          <span className="text-[11px] text-neutral-500 uppercase tracking-wide">
+          <span className="text-[12px] text-neutral-500 uppercase tracking-wide">
             Combined across platforms
           </span>
         </header>
@@ -240,7 +240,7 @@ export default function GroupDetailBody({
         {combinedDaily.length > 1 ? (
           <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-baseline justify-between gap-3 mb-2">
-              <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+              <div className="text-[12px] font-medium uppercase tracking-wide text-neutral-500">
                 Combined views over the {combinedDaily.length} days following posting
               </div>
               <div className="text-xs text-neutral-500">
@@ -311,7 +311,7 @@ export default function GroupDetailBody({
           </div>
         </div>
         {hasProperty && listingAgent ? (
-          <p className="mt-2 text-[11px] text-neutral-500">
+          <p className="mt-2 text-[12px] text-neutral-500">
             Listing agent on file:{" "}
             <span className="text-neutral-700 font-medium">
               {listingAgent.name ?? "(name unknown)"}
@@ -380,7 +380,7 @@ export default function GroupDetailBody({
               before dollars move.
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-amber-50 ring-1 ring-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+          <span className="inline-flex items-center rounded-full bg-amber-50 ring-1 ring-amber-200 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
             Coming soon
           </span>
         </header>
@@ -455,7 +455,7 @@ function PerPlatformCard({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <PlatformBadge platform={posting.platform} size="sm" showLabel />
             {post ? (
-              <span className="text-[11px] text-neutral-500">
+              <span className="text-[12px] text-neutral-500">
                 {formatShortDate(post.posted_at)}
               </span>
             ) : null}
@@ -500,7 +500,7 @@ function PerPlatformCard({
                 href={posting.permalink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-700 hover:text-neutral-900"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-neutral-700 hover:text-neutral-900"
               >
                 Open on {platformLabel(posting.platform)}
                 <ExternalIcon />
@@ -516,7 +516,7 @@ function PerPlatformCard({
 function BigStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
         {label}
       </div>
       <div className="mt-0.5 text-lg font-semibold tabular-nums text-neutral-900 leading-tight">
@@ -529,7 +529,7 @@ function BigStat({ label, value }: { label: string; value: string }) {
 function SmallStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[9px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
         {label}
       </div>
       <div className="text-sm font-semibold tabular-nums text-neutral-900 leading-tight">
@@ -548,7 +548,7 @@ function AudienceBlock({
 }) {
   return (
     <div>
-      <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
         {title}
       </div>
       <ul className="mt-1.5 space-y-1">

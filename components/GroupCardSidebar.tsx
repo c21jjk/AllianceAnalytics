@@ -158,8 +158,10 @@ export default function GroupCardSidebar({
       onClick={(e) => e.stopPropagation()}
     >
       <LinkageBlock group={group} isAdmin={isAdmin} />
-      <CategoryBlock group={group} isAdmin={isAdmin} />
-      <AttributionBlock group={group} offices={offices} isAdmin={isAdmin} />
+      <div className="grid grid-cols-2 gap-2">
+        <CategoryBlock group={group} isAdmin={isAdmin} />
+        <AttributionBlock group={group} offices={offices} isAdmin={isAdmin} />
+      </div>
     </div>
   );
 }
@@ -194,6 +196,10 @@ function LinkageBlock({
     .filter((m): m is string => typeof m === "string" && m.length > 0);
   // Collapsed display entries — a multi-unit building shows as ONE master row.
   const entries = collapseProperties(group.properties);
+  // Roundup posts link up to 8 listings. Show three so the card stays the
+  // height of its artwork.
+  const [showAll, setShowAll] = useState(false);
+  const shownEntries = showAll ? entries : entries.slice(0, 3);
 
   // Debounced search-as-you-type against the existing listings endpoint.
   // Triggers on query length ≥ 2 so a single keystroke doesn't fire a request.
@@ -298,25 +304,25 @@ function LinkageBlock({
       aria-label="Linked listings"
     >
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
           {entries.length > 1 ? "Listings" : "Listing"}
         </h4>
         {entries.length > 0 ? (
-          <span className="text-[10px] text-neutral-400 tabular-nums">
+          <span className="text-[11px] text-neutral-400 tabular-nums">
             {entries.length} linked
           </span>
         ) : null}
       </div>
 
       {entries.length === 0 && !adding ? (
-        <p className="mt-1.5 text-[11px] text-neutral-400 italic">
+        <p className="mt-1.5 text-[12px] text-neutral-400 italic">
           No listing linked yet.
         </p>
       ) : null}
 
       {entries.length > 0 ? (
         <ul className="mt-1.5 space-y-1">
-          {entries.map((entry) => (
+          {shownEntries.map((entry) => (
             <li
               key={entry.buildingId ?? entry.primaryMls ?? entry.address}
               className="flex items-center gap-1.5 rounded-md bg-neutral-50 ring-1 ring-neutral-200 px-1.5 py-1"
@@ -337,21 +343,32 @@ function LinkageBlock({
                     ? `/properties/${encodeURIComponent(entry.primaryMls)}`
                     : "#"
                 }
-                className="flex-1 min-w-0 text-[11px] font-medium text-neutral-800 hover:text-neutral-950 truncate"
+                className="flex-1 min-w-0 text-[12px] font-medium text-neutral-800 hover:text-neutral-950 truncate"
               >
                 {entry.address ?? entry.primaryMls ?? "Unknown property"}
                 {entry.buildingId && entry.unitCount > 1 ? (
-                  <span className="ml-1 inline-flex items-center rounded-full bg-gold-100 ring-1 ring-gold-300 px-1 py-px text-[9px] font-semibold uppercase tracking-wide text-gold-800 tabular-nums align-middle">
+                  <span className="ml-1 inline-flex items-center rounded-full bg-gold-100 ring-1 ring-gold-300 px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-gold-800 tabular-nums align-middle">
                     {entry.unitCount} units
                   </span>
                 ) : null}
               </Link>
+              {entries.length > 1 && entry.story_url_path ? (
+                <Link
+                  href={entry.story_url_path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Open the Owner Story for ${entry.address ?? entry.primaryMls}`}
+                  className="shrink-0 text-[12px] font-semibold text-gold-700 hover:text-gold-800 hover:underline underline-offset-2"
+                >
+                  Story
+                </Link>
+              ) : null}
               {isAdmin && !isSingleton ? (
                 <button
                   type="button"
                   onClick={() => handleRemoveEntry(entry.memberMls)}
                   disabled={isPending || entry.memberMls.length === 0}
-                  className="text-[11px] text-neutral-400 hover:text-rose-600 px-1 leading-none disabled:opacity-50"
+                  className="text-[12px] text-neutral-400 hover:text-rose-600 px-1 leading-none disabled:opacity-50"
                   title={
                     entry.buildingId && entry.unitCount > 1
                       ? "Remove this building (all units) from the campaign"
@@ -365,6 +382,15 @@ function LinkageBlock({
             </li>
           ))}
         </ul>
+      ) : null}
+      {entries.length > 3 ? (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-1.5 block text-[12px] font-medium text-gold-700 hover:text-gold-800"
+        >
+          {showAll ? "Show fewer" : `Show all ${entries.length}`}
+        </button>
       ) : null}
 
       {isAdmin && !isSingleton ? (
@@ -394,7 +420,7 @@ function LinkageBlock({
                     }
                   }}
                   placeholder="MLS # or address (e.g. 727 spruce, NJBL2078)…"
-                  className="flex-1 min-w-0 rounded-md border border-neutral-200 px-1.5 py-1 text-[11px] focus:outline-none focus:ring-2 focus:ring-gold-500/40"
+                  className="flex-1 min-w-0 rounded-md border border-neutral-200 px-1.5 py-1 text-[12px] focus:outline-none focus:ring-2 focus:ring-gold-500/40"
                 />
                 <button
                   type="button"
@@ -404,7 +430,7 @@ function LinkageBlock({
                     setResults([]);
                     setOpen(false);
                   }}
-                  className="text-[11px] text-neutral-500 hover:text-neutral-700 px-1"
+                  className="text-[12px] text-neutral-500 hover:text-neutral-700 px-1"
                   aria-label="Cancel"
                 >
                   ✕
@@ -433,19 +459,19 @@ function LinkageBlock({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-[10px] font-mono text-neutral-700 truncate">
+                          <span className="text-[11px] font-mono text-neutral-700 truncate">
                             {r.mls_number}
                           </span>
                           {r.list_price ? (
-                            <span className="text-[10px] text-gold-700 tabular-nums">
+                            <span className="text-[11px] text-gold-700 tabular-nums">
                               {formatCurrency(Number(r.list_price))}
                             </span>
                           ) : null}
                         </div>
-                        <div className="text-[11px] text-neutral-900 truncate">
+                        <div className="text-[12px] text-neutral-900 truncate">
                           {r.address}
                         </div>
-                        <div className="text-[10px] text-neutral-500 truncate">
+                        <div className="text-[11px] text-neutral-500 truncate">
                           {[r.city, r.state].filter(Boolean).join(", ")}
                         </div>
                       </div>
@@ -458,7 +484,7 @@ function LinkageBlock({
               !searching &&
               query.trim().length >= 2 &&
               results.length === 0 ? (
-                <div className="absolute z-20 mt-1 left-0 right-0 rounded-lg border border-neutral-200 bg-white shadow-lg px-2 py-2 text-[11px] text-neutral-500">
+                <div className="absolute z-20 mt-1 left-0 right-0 rounded-lg border border-neutral-200 bg-white shadow-lg px-2 py-2 text-[12px] text-neutral-500">
                   No listings found. Try the MLS# directly, or add the listing
                   on the{" "}
                   <Link
@@ -475,7 +501,7 @@ function LinkageBlock({
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="text-[11px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
+              className="text-[12px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
             >
               + Add MLS #
             </button>
@@ -485,7 +511,7 @@ function LinkageBlock({
 
       {unmatched.length > 0 ? (
         <p
-          className="mt-1.5 text-[10px] text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded px-1.5 py-0.5"
+          className="mt-1.5 text-[11px] text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded px-1.5 py-0.5"
           title="These MLS numbers don't match any synced property — add them to the listings table or check the format."
         >
           Unmatched: {unmatched.join(", ")}
@@ -493,10 +519,11 @@ function LinkageBlock({
       ) : null}
 
       {error ? (
-        <p className="mt-1.5 text-[10px] text-rose-700">{error}</p>
+        <p className="mt-1.5 text-[11px] text-rose-700">{error}</p>
       ) : null}
 
-      {/* Owner Story — high-emphasis CTA per linked listing. The story page
+      {/* Owner Story — high-emphasis CTA for a single linked listing
+          (roundups get a small Story link on each listing row instead). The story page
           is the headline owner-facing output of the system, so this uses
           the gold-on-gold filled-button treatment. Direct deep-link into
           /home/[token] (the seller view) when we have a token; falls back
@@ -504,7 +531,7 @@ function LinkageBlock({
           No post-age gate — the story page handles freshly-listed states
           gracefully (FreshlyListedChapter), unlike the legacy Compass
           report which required at least 7 days of post data. */}
-      {entries.length > 0 ? (
+      {entries.length === 1 ? (
         <div className="mt-2 pt-2 border-t border-neutral-100 space-y-1.5">
           {entries.map((entry) =>
             entry.primaryMls ? (
@@ -528,10 +555,10 @@ function LinkageBlock({
                   <DocumentIcon />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-white/85 leading-none">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-white/85 leading-none">
                     Owner Story
                   </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-white truncate leading-tight">
+                  <div className="mt-0.5 text-[12px] font-medium text-white truncate leading-tight">
                     {entry.address ?? entry.primaryMls}
                     {entry.buildingId && entry.unitCount > 1
                       ? ` — ${entry.unitCount} units`
@@ -614,7 +641,7 @@ function CategoryBlock({
       className="rounded-lg border border-neutral-200 bg-white shadow-sm p-2.5"
       aria-label="Category"
     >
-      <h4 className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
         Category
       </h4>
       {isAdmin && !isSingleton ? (
@@ -622,7 +649,7 @@ function CategoryBlock({
           value={currentValue}
           onChange={(e) => handleChange(e.target.value)}
           disabled={isPending}
-          className="mt-1.5 w-full rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-[11px] text-neutral-800 focus:outline-none focus:ring-2 focus:ring-gold-500/40 disabled:opacity-60"
+          className="mt-1.5 w-full rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-[12px] text-neutral-800 focus:outline-none focus:ring-2 focus:ring-gold-500/40 disabled:opacity-60"
         >
           <option value="">Uncategorized</option>
           {CATEGORY_OPTIONS.map((c) => (
@@ -632,13 +659,13 @@ function CategoryBlock({
           ))}
         </select>
       ) : (
-        <p className="mt-1.5 text-[11px] text-neutral-700">
+        <p className="mt-1.5 text-[12px] text-neutral-700">
           {CATEGORY_OPTIONS.find((c) => c.value === group.category)?.label ??
             "Uncategorized"}
         </p>
       )}
       {error ? (
-        <p className="mt-1.5 text-[10px] text-rose-700">{error}</p>
+        <p className="mt-1.5 text-[11px] text-rose-700">{error}</p>
       ) : null}
     </section>
   );
@@ -677,7 +704,7 @@ function AttributionBlock({
       className="rounded-lg border border-neutral-200 bg-white shadow-sm p-2.5"
       aria-label="Audience scope"
     >
-      <h4 className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
         Audience
       </h4>
       {isAdmin && !isSingleton ? (
@@ -685,7 +712,7 @@ function AttributionBlock({
           value={currentValue}
           onChange={(e) => handleChange(e.target.value)}
           disabled={isPending}
-          className="mt-1.5 w-full rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-[11px] text-neutral-800 focus:outline-none focus:ring-2 focus:ring-gold-500/40 disabled:opacity-60"
+          className="mt-1.5 w-full rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-[12px] text-neutral-800 focus:outline-none focus:ring-2 focus:ring-gold-500/40 disabled:opacity-60"
         >
           <option value="">Unscoped</option>
           <option value="company">Whole company</option>
@@ -705,12 +732,12 @@ function AttributionBlock({
           </optgroup>
         </select>
       ) : (
-        <p className="mt-1.5 text-[11px] text-neutral-700">
+        <p className="mt-1.5 text-[12px] text-neutral-700">
           {scopeToLabel(group.audience_scope ?? null, offices)}
         </p>
       )}
       {error ? (
-        <p className="mt-1.5 text-[10px] text-rose-700">{error}</p>
+        <p className="mt-1.5 text-[11px] text-rose-700">{error}</p>
       ) : null}
     </section>
   );

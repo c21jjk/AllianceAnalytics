@@ -37,10 +37,10 @@ export default function ReportNarrativeBlock({
           <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white text-gold-700 ring-1 ring-gold-200">
             <SparkleIcon />
           </span>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-gold-700">
+          <span className="text-[12px] font-medium uppercase tracking-wider text-gold-700">
             Written by Claude AI
           </span>
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-white/80 ring-1 ring-gold-200 px-2 py-0.5 text-[10px] font-medium text-gold-700">
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-white/80 ring-1 ring-gold-200 px-2 py-0.5 text-[11px] font-medium text-gold-700">
             <PulseDot />
             Coming soon
           </span>
@@ -57,7 +57,7 @@ export default function ReportNarrativeBlock({
         </div>
 
         {/* Footer note */}
-        <div className="pt-4 border-t border-gold-200/60 text-[11px] text-neutral-500 leading-relaxed">
+        <div className="pt-4 border-t border-gold-200/60 text-[12px] text-neutral-500 leading-relaxed">
           This narrative will be auto-generated from the post performance once Claude is wired up. The current text is a representative example.
         </div>
       </div>

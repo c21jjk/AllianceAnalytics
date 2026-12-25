@@ -153,7 +153,7 @@ export default function ReelTemplatesPanel({
               <section key={group.postType} className="mb-6 last:mb-0">
                 <header className="mb-3 flex items-center gap-2">
                   <span
-                    className="rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest shadow-sm"
+                    className="rounded-sm px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-widest shadow-sm"
                     style={{
                       backgroundColor: meta.chipBg,
                       color: meta.chipFg,
@@ -203,7 +203,7 @@ function CategoryChip(props: {
     <button
       type="button"
       onClick={props.onClick}
-      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+      className={`rounded-full px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wider transition-colors ${
         props.active
           ? "bg-gold-500 text-neutral-900 shadow-sm"
           : "border border-neutral-200 bg-white text-neutral-600 hover:border-gold-300 hover:text-gold-800"
@@ -238,26 +238,26 @@ function ReelTemplateCard(props: {
       >
         {/* Eyebrow chip — matches the in-canvas post-type label */}
         <span
-          className="absolute left-2 top-2 rounded-sm px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest shadow-sm"
+          className="absolute left-2 top-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest shadow-sm"
           style={{ backgroundColor: meta.chipBg, color: meta.chipFg }}
         >
           {meta.eyebrow}
         </span>
 
         {/* Duration pill — bottom-right */}
-        <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+        <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
           ~{template.durationSec}s
         </span>
 
         {/* Current badge */}
         {isCurrent ? (
-          <span className="absolute right-2 top-2 rounded-full bg-gold-500 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-neutral-900 shadow">
+          <span className="absolute right-2 top-2 rounded-full bg-gold-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-neutral-900 shadow">
             Current
           </span>
         ) : null}
 
         {/* Photo-scene-count chip — bottom-left */}
-        <span className="absolute bottom-2 left-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-widest text-white/80 backdrop-blur-sm">
+        <span className="absolute bottom-2 left-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/80 backdrop-blur-sm">
           {template.photoSceneCount}{" "}
           {template.photoSceneCount === 1 ? "photo" : "photos"}
         </span>
@@ -273,7 +273,7 @@ function ReelTemplateCard(props: {
         >
           {template.name}
         </div>
-        <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-neutral-500">
+        <div className="mt-1 line-clamp-2 text-[12px] leading-snug text-neutral-500">
           {template.description}
         </div>
       </div>

@@ -59,7 +59,7 @@ export default async function PostDetailPage({ params }: PageProps) {
       .maybeSingle();
     if (
       propRow &&
-      (propRow.source_mls === "cmc" || propRow.source_mls === "sjsr")
+      (propRow.source_mls === "cmc" || propRow.source_mls === "sjsr" || propRow.source_mls === "bright")
     ) {
       try {
         portalStripData = await fetchPortalStrip(
@@ -100,7 +100,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Portal traffic since this listing went live
             </h3>
-            <span className="text-[11px] text-neutral-500 tabular-nums">
+            <span className="text-[12px] text-neutral-500 tabular-nums">
               {portalStripData.total_views.toLocaleString()} total views ·{" "}
               {portalStripData.window_days}d
             </span>

@@ -48,13 +48,13 @@ export default function BoostPlatformPlaceholder({
     >
       <div className="flex items-center justify-between gap-2">
         <PlatformBadge platform={platform} size="sm" showLabel />
-        <span className="inline-flex items-center rounded-md bg-neutral-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-neutral-500">
+        <span className="inline-flex items-center rounded-md bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
           Stub
         </span>
       </div>
 
       {hasPosting ? (
-        <dl className="text-[11px] text-neutral-600 space-y-0.5">
+        <dl className="text-[12px] text-neutral-600 space-y-0.5">
           <div className="flex items-center justify-between">
             <dt>Current views</dt>
             <dd className="font-semibold tabular-nums text-neutral-900">
@@ -69,7 +69,7 @@ export default function BoostPlatformPlaceholder({
           </div>
         </dl>
       ) : (
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[12px] text-neutral-500">
           Add a {platformLabel(platform)} posting to this campaign to enable
           a boost.
         </p>
@@ -79,7 +79,7 @@ export default function BoostPlatformPlaceholder({
         type="button"
         disabled
         title={disabledTooltip}
-        className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-neutral-100 text-neutral-400 cursor-not-allowed px-2.5 py-1.5 text-[11px] font-medium"
+        className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-neutral-100 text-neutral-400 cursor-not-allowed px-2.5 py-1.5 text-[12px] font-medium"
       >
         <SpendIcon />
         Boost on {platformLabel(platform)}

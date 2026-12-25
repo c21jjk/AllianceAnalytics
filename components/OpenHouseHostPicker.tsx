@@ -110,14 +110,14 @@ export default function OpenHouseHostPicker({
       <div
         style={{
           marginTop: 2,
-          fontSize: 11,
-          color: "#737373",
+          fontSize: 12,
+          color: "#525250",
           whiteSpace: "nowrap",
           overflow: "hidden",
           textOverflow: "ellipsis",
         }}
       >
-        <span style={{ color: "#a3a3a3" }}>Hosted by </span>
+        <span style={{ color: "#6b6b67" }}>Hosted by </span>
         <button
           type="button"
           onClick={() => setEditing(true)}
@@ -129,7 +129,7 @@ export default function OpenHouseHostPicker({
           <PencilGlyph />
         </button>
         {error ? (
-          <span className="ml-2 text-[10px] text-red-600">{error}</span>
+          <span className="ml-2 text-[11px] text-red-600">{error}</span>
         ) : null}
       </div>
     );
@@ -192,7 +192,7 @@ export default function OpenHouseHostPicker({
                   e.preventDefault();
                   save(null);
                 }}
-                className="block w-full px-2.5 py-1.5 text-left text-[11px] text-neutral-500 hover:bg-neutral-50"
+                className="block w-full px-2.5 py-1.5 text-left text-[12px] text-neutral-500 hover:bg-neutral-50"
               >
                 Reset to MLS host
               </button>

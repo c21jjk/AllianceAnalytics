@@ -105,7 +105,7 @@ export default async function LivePropertyDetail({
   // showing it once at the section level, so the viewer sees the portal
   // context as they scan each post.
   let postTilePortalStrip = null;
-  if (property.source_mls === "cmc" || property.source_mls === "sjsr") {
+  if (property.source_mls === "cmc" || property.source_mls === "sjsr" || property.source_mls === "bright") {
     try {
       postTilePortalStrip = await fetchPortalStrip(
         property.mls_number,
@@ -213,7 +213,7 @@ export default async function LivePropertyDetail({
 
             {property.agent_name ? (
               <div className="mt-4 pt-4 border-t border-neutral-100">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                <div className="text-[12px] font-medium uppercase tracking-wider text-neutral-500">
                   Listed by
                 </div>
                 <div className="mt-1 text-base font-semibold text-neutral-900">
@@ -250,7 +250,7 @@ export default async function LivePropertyDetail({
       {property.status === "active" ? (
       <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
             AutoReel
           </div>
           <p className="mt-0.5 text-sm text-neutral-600">
@@ -371,7 +371,7 @@ export default async function LivePropertyDetail({
           Trulia / CIH brand network). Renders both with-data and empty
           states; the helper resolves CMC twins so SJSR listings get
           attributed to their CMC counterpart's counts. */}
-      {property.source_mls === "cmc" || property.source_mls === "sjsr" ? (
+      {property.source_mls === "cmc" || property.source_mls === "sjsr" || property.source_mls === "bright" ? (
         <PortalTrafficSection
           mlsNumber={property.mls_number}
           sourceMls={property.source_mls}
@@ -455,7 +455,7 @@ export default async function LivePropertyDetail({
                   </div>
 
                   <div className="p-2.5 space-y-1.5">
-                    <p className="text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
                       {post.posted_at
                         ? new Date(post.posted_at).toLocaleDateString(
                             undefined,
@@ -470,7 +470,7 @@ export default async function LivePropertyDetail({
                         </span>
                       )}
                     </p>
-                    <div className="pt-0.5 flex items-center justify-between text-[11px] text-neutral-600 tabular-nums">
+                    <div className="pt-0.5 flex items-center justify-between text-[12px] text-neutral-600 tabular-nums">
                       <span>
                         <span className="font-semibold text-neutral-900">
                           {formatCompactNumber(post.reach)}
@@ -591,7 +591,7 @@ function PostPlatformHeader({
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-neutral-200 bg-white shadow-sm px-3 py-2.5">
-      <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
         {label}
       </div>
       <div className="text-xl font-semibold text-neutral-900 tabular-nums leading-tight mt-0.5">
@@ -653,7 +653,7 @@ function PropertyOpenHousesSection({
   return (
     <section className="rounded-2xl border border-sky-200/70 bg-sky-50/30 p-4 md:p-5 shadow-card">
       <header>
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-700">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700">
           Scheduled Open Houses
         </div>
         <h2 className="mt-1 text-lg font-semibold tracking-tight text-neutral-900">
@@ -762,7 +762,7 @@ function LegacyCompassReportFootnote({
     <section className="rounded-lg border border-neutral-200 bg-neutral-50/60 p-4 md:p-5">
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             Legacy report (PDF source)
           </div>
           <h3 className="mt-0.5 text-sm font-semibold text-neutral-900">

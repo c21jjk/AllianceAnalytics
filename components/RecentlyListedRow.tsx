@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useShowMore } from "./ShowMore";
+import { officeName } from "@/lib/office-names";
 import Link from "next/link";
 import type { ListingNeedingPosts } from "@/lib/data/listings-needing-posts";
 import ListingsFilterChips from "./ListingsFilterChips";
@@ -83,7 +85,8 @@ export default function RecentlyListedRow({
     }
   }
 
-  const scope = officeShortCode ? ` (${officeShortCode})` : "";
+  const { visible, moreButton } = useShowMore(listings, 5);
+  const scope = officeShortCode ? ` (${officeName(officeShortCode)})` : "";
 
   return (
     <section
@@ -107,7 +110,7 @@ export default function RecentlyListedRow({
               </span>
               {freshCount > 0 ? <FreshBadge count={freshCount} /> : null}
               {collapsed && freshCount === 0 ? (
-                <span className="inline-flex items-center rounded-full bg-gold-200/70 ring-1 ring-gold-300 px-2 py-0.5 text-[11px] font-medium text-gold-800 tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-gold-200/70 ring-1 ring-gold-300 px-2 py-0.5 text-[12px] font-medium text-gold-800 tabular-nums">
                   {listings.length}
                 </span>
               ) : null}
@@ -138,7 +141,7 @@ export default function RecentlyListedRow({
             <ListingsFilterChips current={statusFilter} />
             <Link
               href="/settings/promotions"
-              className="text-[11px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
+              className="text-[12px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline"
             >
               Dismissed
             </Link>
@@ -156,13 +159,16 @@ export default function RecentlyListedRow({
               {emptyCopy}
             </div>
           ) : (
+            <>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {listings.map((listing, idx) => (
+              {visible.map((listing, idx) => (
                 <li key={listing.id}>
                   <NeedsPostsCard listing={listing} isFirst={idx === 0} />
                 </li>
               ))}
             </ul>
+            {moreButton}
+            </>
           )}
         </div>
       ) : null}
@@ -176,13 +182,16 @@ export default function RecentlyListedRow({
               {emptyCopy}
             </div>
           ) : (
+            <>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {listings.map((listing, idx) => (
+              {visible.map((listing, idx) => (
                 <li key={listing.id}>
                   <NeedsPostsCard listing={listing} isFirst={idx === 0} />
                 </li>
               ))}
             </ul>
+            {moreButton}
+            </>
           )}
         </div>
       ) : null}
@@ -193,7 +202,7 @@ export default function RecentlyListedRow({
 function FreshBadge({ count }: { count: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-800 tabular-nums"
+      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[12px] font-semibold text-gold-800 tabular-nums"
       aria-label={`${count} new in the last 24 hours`}
     >
       <span

@@ -78,7 +78,7 @@ export default function PostListRow({ post }: PostListRowProps) {
           {/* Hover overlay → "Open on Instagram" hint */}
           <span
             className={clsx(
-              "absolute inset-x-0 bottom-0 px-2 py-1 text-[10px] font-medium text-white",
+              "absolute inset-x-0 bottom-0 px-2 py-1 text-[11px] font-medium text-white",
               "bg-gradient-to-t from-black/70 via-black/30 to-transparent",
               "opacity-0 group-hover/thumb:opacity-100 transition",
               "flex items-center gap-1",
@@ -114,7 +114,7 @@ export default function PostListRow({ post }: PostListRowProps) {
                 ) : null}
               </div>
               {post.hashtags.length > 0 ? (
-                <div className="mt-1 text-[11px] text-neutral-400 truncate">
+                <div className="mt-1 text-[12px] text-neutral-400 truncate">
                   {post.hashtags.slice(0, 4).join("  ")}
                 </div>
               ) : null}
@@ -153,7 +153,7 @@ export default function PostListRow({ post }: PostListRowProps) {
               className="hidden md:flex"
             />
             <div className="hidden md:flex flex-col items-end">
-              <span className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
                 30d trend
               </span>
               <MetricSparkline

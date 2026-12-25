@@ -41,7 +41,7 @@ export default function PropertyChip({
     <span
       className={clsx(
         "inline-flex items-center gap-1.5 rounded-md bg-gold-50 text-gold-800",
-        "ring-1 ring-gold-100 pl-1.5 pr-2 py-0.5 text-[11px] font-medium",
+        "ring-1 ring-gold-100 pl-1.5 pr-2 py-0.5 text-[12px] font-medium",
         className,
       )}
       title={`${property.mls} · ${property.address}`}

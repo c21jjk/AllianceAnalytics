@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { UpcomingOpenHouse } from "@/lib/data/open-houses";
 import { formatCurrency } from "@/lib/format";
-import OfficeThumbBadge from "./OfficeThumbBadge";
+import { officeName } from "@/lib/office-names";
 import SyncOpenHousesButton from "./SyncOpenHousesButton";
 import { resolveOpenHouseHost } from "@/lib/open-houses/host-resolution";
 import OpenHouseHostPicker from "./OpenHouseHostPicker";
@@ -80,7 +80,7 @@ export default function UpcomingOpenHousesRow({
   }
 
   const noun = openHouses.length === 1 ? "open house" : "open houses";
-  const scope = officeShortCode ? ` (${officeShortCode})` : "";
+  const scope = officeShortCode ? ` (${officeName(officeShortCode)})` : "";
 
   return (
     <section
@@ -104,7 +104,7 @@ export default function UpcomingOpenHousesRow({
               </span>
               {freshCount > 0 ? <FreshBadge count={freshCount} /> : null}
               {collapsed && freshCount === 0 ? (
-                <span className="inline-flex items-center rounded-full bg-sky-200/70 ring-1 ring-sky-300 px-2 py-0.5 text-[11px] font-medium text-sky-800 tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-sky-200/70 ring-1 ring-sky-300 px-2 py-0.5 text-[12px] font-medium text-sky-800 tabular-nums">
                   {openHouses.length}
                 </span>
               ) : null}
@@ -168,7 +168,7 @@ export default function UpcomingOpenHousesRow({
             {/* Full label hidden on mobile; the icon + title attribute keep
                 the affordance accessible at narrow widths. */}
             <span className="hidden sm:inline">Build Multi-Property Open House</span>
-            <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
+            <span className="rounded-full bg-gold-200/60 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-900 tabular-nums">
               {openHouses.length}
             </span>
           </Link>
@@ -308,10 +308,10 @@ function OpenHousesList({ openHouses }: { openHouses: UpcomingOpenHouse[] }) {
 function DivisionHeader({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex items-center gap-2 mb-1">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-sky-800">
+      <h3 className="text-[12px] font-semibold uppercase tracking-wide text-sky-800">
         {label}
       </h3>
-      <span className="inline-flex items-center rounded-full bg-sky-100 ring-1 ring-sky-200 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 tabular-nums">
+      <span className="inline-flex items-center rounded-full bg-sky-100 ring-1 ring-sky-200 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 tabular-nums">
         {count}
       </span>
     </div>
@@ -404,7 +404,6 @@ function OpenHouseRow({
             }}
           />
         ) : null}
-        <OfficeThumbBadge code={openHouse.office_short_code} />
       </Link>
 
       {/* Body — the address block links into property detail; the note line
@@ -418,7 +417,7 @@ function OpenHouseRow({
       >
         <div
           style={{
-            fontSize: 13,
+            fontSize: 14,
             lineHeight: 1.3,
             color: "#171717",
             fontWeight: 500,
@@ -435,7 +434,7 @@ function OpenHouseRow({
               style={{
                 color: "#8a6d1f",
                 fontWeight: 600,
-                fontSize: 11,
+                fontSize: 12,
                 marginLeft: 6,
                 padding: "1px 6px",
                 borderRadius: 999,
@@ -460,7 +459,7 @@ function OpenHouseRow({
           {cityState ? (
             // why: town steps down a size (13 → 11.5) so the street address
             // owns the line — approved mockup v2.
-            <span style={{ color: "#737373", fontWeight: 400, fontSize: 11.5 }}>
+            <span style={{ color: "#525250", fontWeight: 400, fontSize: 12.5 }}>
               , {cityState}
             </span>
           ) : null}
@@ -469,8 +468,8 @@ function OpenHouseRow({
         <div
           style={{
             marginTop: 3,
-            fontSize: 11,
-            color: "#737373",
+            fontSize: 12,
+            color: "#525250",
             fontWeight: 400,
             whiteSpace: "nowrap",
             overflow: "hidden",
@@ -497,8 +496,8 @@ function OpenHouseRow({
           {openHouse.office_short_code ? (
             <>
               <span style={{ color: "#d4d4d4" }}> · </span>
-              <span className="text-gold-700 font-semibold uppercase tracking-wide">
-                {openHouse.office_short_code}
+              <span className="text-gold-700 font-semibold">
+                {officeName(openHouse.office_short_code)}
               </span>
             </>
           ) : null}
@@ -549,7 +548,7 @@ function OpenHouseRow({
             second post is exactly what made this unusable last time. */}
         {openHouse.post_made_at ? (
           <span
-            className="inline-flex items-center gap-1 rounded-md bg-emerald-50 ring-1 ring-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800"
+            className="inline-flex items-center gap-1 rounded-md bg-emerald-50 ring-1 ring-emerald-200 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800"
             title={`An Open House post for this open house was published ${formatPostedStamp(
               openHouse.post_made_at,
             )}. You can still build another.`}
@@ -560,14 +559,14 @@ function OpenHouseRow({
         ) : null}
         <Link
           href={buildHref}
-          className="inline-flex items-center rounded-md text-[11px] font-semibold px-2.5 py-1 transition-colors bg-sky-600 hover:bg-sky-700 text-white"
+          className="inline-flex items-center rounded-md text-[12px] font-semibold px-2.5 py-1 transition-colors bg-sky-600 hover:bg-sky-700 text-white"
           title="Build a promo post for this open house"
         >
           + Build post
         </Link>
         <Link
           href={propertyHref}
-          className="inline-flex items-center text-[10px] font-medium text-neutral-500 hover:text-neutral-800"
+          className="inline-flex items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-800"
         >
           Open
           <ArrowIcon />
@@ -588,7 +587,7 @@ function OpenHouseRow({
 function FreshBadge({ count }: { count: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-800 tabular-nums"
+      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[12px] font-semibold text-gold-800 tabular-nums"
       aria-label={`${count} new in the last 24 hours`}
     >
       <span

@@ -115,7 +115,7 @@ export async function sendEmail(
 
   try {
     const client = getClient();
-    const { data, error } = await client.emails.send({
+    const payload = {
       from: FROM_ADDRESS,
       to: input.to,
       subject: input.subject,
@@ -127,12 +127,22 @@ export async function sendEmail(
         : withGlobalBcc(input.to, input.cc, input.bcc, input.subject),
       replyTo: input.replyTo,
       tags: input.tag ? [{ name: "category", value: input.tag }] : undefined,
-    });
+    };
 
-    if (error) {
-      return { ok: false, error: error.message ?? String(error) };
+    // Resend allows 10 requests per second. The Monday owner-story batch went
+    // over it and 45 agents never got their email, so a rate-limited send
+    // waits and tries again. No other error is retried.
+    for (let attempt = 0; ; attempt++) {
+      const { data, error } = await client.emails.send(payload);
+      if (!error) return { ok: true, messageId: data?.id };
+      const message = error.message ?? String(error);
+      if (attempt >= 4 || !/too many requests|rate.?limit/i.test(message)) {
+        return { ok: false, error: message };
+      }
+      await new Promise((r) =>
+        setTimeout(r, 1000 + attempt * 500 + Math.random() * 400),
+      );
     }
-    return { ok: true, messageId: data?.id };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[email] send failed:", msg);

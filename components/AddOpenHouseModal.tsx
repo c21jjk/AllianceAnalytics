@@ -431,7 +431,7 @@ export default function AddOpenHouseModal({
                             <Trash2 size={13} />
                           </button>
                         ) : (
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                             {s.feed_short_code}
                           </span>
                         )}

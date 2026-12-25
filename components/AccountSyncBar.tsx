@@ -73,7 +73,7 @@ export default function AccountSyncBar({
 
         {hideAutoCaption ? null : (
           <span
-            className="text-[11px] text-neutral-400 ml-1"
+            className="text-[12px] text-neutral-400 ml-1"
             title="Auto-sync runs every 4 hours via pg_cron — IG :05, FB :15, TT :25, MLS-CMC :35, MLS-SJSR :45 (UTC). Hover a pill to see when each feed last completed."
           >
             · auto every 4h

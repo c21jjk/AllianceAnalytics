@@ -73,11 +73,11 @@ const SIZE_CLASSES: Record<NonNullable<PortalMarkProps["size"]>, {
   text: string;
 }> = {
   xs: {
-    chip: "px-1.5 py-0.5 text-[9px] font-semibold tracking-tight rounded",
-    text: "text-[10px] font-semibold",
+    chip: "px-1.5 py-0.5 text-[10px] font-semibold tracking-tight rounded",
+    text: "text-[11px] font-semibold",
   },
   sm: {
-    chip: "px-2 py-0.5 text-[10px] font-semibold tracking-tight rounded-md",
+    chip: "px-2 py-0.5 text-[11px] font-semibold tracking-tight rounded-md",
     text: "text-xs font-semibold",
   },
   md: {

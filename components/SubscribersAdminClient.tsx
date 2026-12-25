@@ -218,7 +218,7 @@ function AgentsSection({ agentsByOffice }: { agentsByOffice: OfficeGroup[] }) {
                 <h3 className="text-sm font-semibold text-neutral-900">
                   {group.officeName}
                 </h3>
-                <span className="text-[11px] text-neutral-500">
+                <span className="text-[12px] text-neutral-500">
                   {group.agents.length}{" "}
                   {group.agents.length === 1 ? "agent" : "agents"}
                 </span>
@@ -265,10 +265,10 @@ function ImportRosterButton() {
         {isPending ? "Importing…" : "Import full Alliance roster"}
       </button>
       {feedback.kind === "ok" && feedback.message ? (
-        <span className="text-[11px] text-emerald-700">{feedback.message}</span>
+        <span className="text-[12px] text-emerald-700">{feedback.message}</span>
       ) : null}
       {feedback.kind === "err" && feedback.message ? (
-        <span className="text-[11px] text-red-700">{feedback.message}</span>
+        <span className="text-[12px] text-red-700">{feedback.message}</span>
       ) : null}
     </div>
   );
@@ -302,7 +302,7 @@ function SubscriberTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
-        <thead className="bg-neutral-50 text-[10px] uppercase tracking-wider text-neutral-500">
+        <thead className="bg-neutral-50 text-[11px] uppercase tracking-wider text-neutral-500">
           <tr>
             <th className="text-left px-4 py-2 font-semibold">Name</th>
             <th className="text-left px-4 py-2 font-semibold">Email</th>
@@ -329,7 +329,7 @@ function SubscriberTable({
           <tr className="border-t border-neutral-200 bg-neutral-100/60">
             <td
               colSpan={leftSpan}
-              className="px-4 py-1.5 text-[10px] uppercase tracking-wider text-neutral-500 font-medium"
+              className="px-4 py-1.5 text-[11px] uppercase tracking-wider text-neutral-500 font-medium"
             >
               Select all / deselect all
             </td>
@@ -474,7 +474,7 @@ function SubscriberRow({
   return (
     <tr className={clsx(isPending && "opacity-50", !row.is_active && "bg-neutral-50")}>
       <td className="px-4 py-2 font-medium text-neutral-900">{row.name}</td>
-      <td className="px-4 py-2 text-neutral-600 font-mono text-[11px]">
+      <td className="px-4 py-2 text-neutral-600 font-mono text-[12px]">
         {row.email}
       </td>
       {showRoleColumn ? (
@@ -513,13 +513,13 @@ function SubscriberRow({
         <button
           type="button"
           onClick={handleDelete}
-          className="text-[11px] text-neutral-400 hover:text-red-600"
+          className="text-[12px] text-neutral-400 hover:text-red-600"
           title="Delete subscriber"
         >
           Delete
         </button>
         {error ? (
-          <div className="text-[11px] text-red-700 mt-1">{error}</div>
+          <div className="text-[12px] text-red-700 mt-1">{error}</div>
         ) : null}
       </td>
     </tr>
@@ -571,7 +571,7 @@ function LabeledInput({
 }) {
   return (
     <label className="block">
-      <span className="block text-[11px] font-medium text-neutral-600 mb-1">
+      <span className="block text-[12px] font-medium text-neutral-600 mb-1">
         {label}
       </span>
       <input
@@ -596,7 +596,7 @@ function LabeledSelect({
 }) {
   return (
     <label className="block">
-      <span className="block text-[11px] font-medium text-neutral-600 mb-1">
+      <span className="block text-[12px] font-medium text-neutral-600 mb-1">
         {label}
       </span>
       <select

@@ -171,13 +171,13 @@ export default function NeedsPostsCard({
               <button
                 type="button"
                 onClick={handleCopyMls}
-                className="inline-flex items-center gap-1 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-1.5 py-0.5 text-[11px] font-mono text-neutral-700 hover:bg-neutral-100 transition-colors"
+                className="inline-flex items-center gap-1 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-1.5 py-0.5 text-[12px] font-mono text-neutral-700 hover:bg-neutral-100 transition-colors"
                 title="Copy this hashtag and paste it into your IG/TT/FB caption — the auto-linker will pick it up."
               >
                 <span className="truncate max-w-[140px]">
                   {listing.mls_hashtag}
                 </span>
-                <span className="text-[9px] uppercase tracking-wide font-semibold text-neutral-500">
+                <span className="text-[10px] uppercase tracking-wide font-semibold text-neutral-500">
                   {copyState === "copied" ? "✓" : "copy"}
                 </span>
               </button>
@@ -193,7 +193,7 @@ export default function NeedsPostsCard({
               type="button"
               onClick={handleReset}
               disabled={isPending}
-              className="text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left"
+              className="text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left"
             >
               Undo
             </button>
@@ -202,7 +202,7 @@ export default function NeedsPostsCard({
               type="button"
               onClick={handleSkip}
               disabled={isPending}
-              className="text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left"
+              className="text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left"
               title="Not worth a post? One click removes it from this card."
             >
               Skip this listing
@@ -211,7 +211,7 @@ export default function NeedsPostsCard({
         }
       />
       {error ? (
-        <p className="text-[10px] text-red-700 pb-2">{error}</p>
+        <p className="text-[11px] text-red-700 pb-2">{error}</p>
       ) : null}
     </div>
   );

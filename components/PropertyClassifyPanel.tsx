@@ -346,7 +346,7 @@ export default function PropertyClassifyPanel({
                 <span className="text-xs font-mono text-gold-800 flex items-center gap-1.5">
                   {linkedRef.mls}
                   {linkedUnitCount && linkedUnitCount > 1 ? (
-                    <span className="inline-flex items-center rounded-full bg-gold-200/70 ring-1 ring-gold-300 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-900 tabular-nums">
+                    <span className="inline-flex items-center rounded-full bg-gold-200/70 ring-1 ring-gold-300 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-gold-900 tabular-nums">
                       {linkedUnitCount} units
                     </span>
                   ) : null}
@@ -360,7 +360,7 @@ export default function PropertyClassifyPanel({
                   </span>
                 ) : null}
                 {linkMethodLabel ? (
-                  <span className="text-[11px] text-neutral-500 mt-0.5">
+                  <span className="text-[12px] text-neutral-500 mt-0.5">
                     {linkMethodLabel}
                   </span>
                 ) : null}
@@ -412,7 +412,7 @@ export default function PropertyClassifyPanel({
                         {r.mls_number}
                       </span>
                       {r.unit_count && r.unit_count > 1 ? (
-                        <span className="inline-flex items-center rounded-full bg-gold-100 ring-1 ring-gold-300 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-800 tabular-nums">
+                        <span className="inline-flex items-center rounded-full bg-gold-100 ring-1 ring-gold-300 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-gold-800 tabular-nums">
                           {r.unit_count} units
                         </span>
                       ) : null}
@@ -521,7 +521,7 @@ export default function PropertyClassifyPanel({
             ))}
           </optgroup>
         </select>
-        <p className="mt-1 text-[11px] text-neutral-500">
+        <p className="mt-1 text-[12px] text-neutral-500">
           Same audience picker shown on the dashboard card. Edits sync both
           ways.
         </p>

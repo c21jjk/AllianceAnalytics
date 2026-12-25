@@ -331,7 +331,7 @@ function SlideTile({
             onClick={onEdit}
             aria-label={`Edit ${primaryLabel} in Studio`}
             title="Edit in Studio"
-            className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-neutral-900/85 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-neutral-900"
+            className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-neutral-900/85 px-2.5 py-1 text-[12px] font-semibold text-white shadow-sm transition hover:bg-neutral-900"
           >
             <Pencil size={12} aria-hidden="true" />
             Edit
@@ -340,7 +340,7 @@ function SlideTile({
       </div>
       <div
         className={[
-          "mt-1.5 text-[10px] font-bold uppercase tracking-wider",
+          "mt-1.5 text-[11px] font-bold uppercase tracking-wider",
           isHero ? "text-gold-700" : "text-neutral-500",
         ].join(" ")}
       >

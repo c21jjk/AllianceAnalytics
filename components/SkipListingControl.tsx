@@ -97,7 +97,7 @@ export default function SkipListingControl({
         disabled={isPending}
         title={error ?? "This listing was skipped. Click to put it back."}
         className={clsx(
-          "text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left",
+          "text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left",
           error && "text-red-700",
           className,
         )}
@@ -118,7 +118,7 @@ export default function SkipListingControl({
       disabled={isPending}
       title={error ?? "Not worth a post? One click removes it from this card."}
       className={clsx(
-        "text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left",
+        "text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2 disabled:opacity-50 text-left",
         error && "text-red-700",
         className,
       )}

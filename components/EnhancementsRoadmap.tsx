@@ -102,7 +102,7 @@ export default function EnhancementsRoadmap({
               </h4>
               <StatusPill status={item.status} />
             </div>
-            <p className="text-[11px] text-neutral-600 leading-snug">
+            <p className="text-[12px] text-neutral-600 leading-snug">
               {item.description}
             </p>
           </li>
@@ -131,7 +131,7 @@ function StatusPill({ status }: { status: RoadmapStatus }) {
   return (
     <span
       className={clsx(
-        "inline-flex shrink-0 items-center rounded-full ring-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "inline-flex shrink-0 items-center rounded-full ring-1 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
         meta.className,
       )}
     >

@@ -47,7 +47,7 @@ export default async function AnnouncementsHistoryPage() {
         <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-neutral-50 text-[10px] uppercase tracking-wider text-neutral-500">
+              <thead className="bg-neutral-50 text-[11px] uppercase tracking-wider text-neutral-500">
                 <tr>
                   <th className="text-left px-4 py-2 font-semibold">Sent</th>
                   <th className="text-left px-4 py-2 font-semibold">
@@ -84,13 +84,13 @@ export default async function AnnouncementsHistoryPage() {
                       <td className="px-2 py-2">
                         {r.last_error ? (
                           <span
-                            className="inline-flex items-center gap-1 rounded-full bg-red-50 text-red-700 px-2 py-0.5 text-[10px] font-medium border border-red-100"
+                            className="inline-flex items-center gap-1 rounded-full bg-red-50 text-red-700 px-2 py-0.5 text-[11px] font-medium border border-red-100"
                             title={r.last_error}
                           >
                             ✗ Errors
                           </span>
                         ) : r.recipient_count > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-medium border border-emerald-100">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[11px] font-medium border border-emerald-100">
                             ✓ Sent
                           </span>
                         ) : (
@@ -100,7 +100,7 @@ export default async function AnnouncementsHistoryPage() {
                       <td className="px-3 py-2 text-right">
                         <Link
                           href={`/settings/announcements/${r.group_id}`}
-                          className="text-[11px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
+                          className="text-[12px] text-gold-700 hover:text-gold-800 whitespace-nowrap"
                         >
                           View email →
                         </Link>

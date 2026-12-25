@@ -2176,7 +2176,7 @@ function Stepper({ currentStep, onJump, skipStep2 }: StepperProps) {
             >
               <span
                 className={[
-                  "inline-flex w-5 h-5 items-center justify-center rounded-full text-[11px] font-bold",
+                  "inline-flex w-5 h-5 items-center justify-center rounded-full text-[12px] font-bold",
                   isSkipped
                     ? "bg-neutral-300 text-white"
                     : isActive
@@ -2648,7 +2648,7 @@ function Step1Pick({
           server-side consolidatePropertiesByMls behavior so the user sees
           ahead-of-time that "5 windows → 4 slides" is intentional. */}
       {consolidationSummary ? (
-        <div className="mb-3 text-[11px] text-neutral-500 leading-snug">
+        <div className="mb-3 text-[12px] text-neutral-500 leading-snug">
           {consolidationSummary.pickCount} windows selected → {consolidationSummary.slideCount} carousel{" "}
           {consolidationSummary.slideCount === 1 ? "slide" : "slides"}
           {consolidationSummary.duplicateExamples.length > 0 ? (
@@ -2758,10 +2758,10 @@ function groupListingsByDivision<T extends { division?: string | null }>(
 function DivisionHeader({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex items-center gap-2 mb-2">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-sky-800">
+      <h3 className="text-[12px] font-semibold uppercase tracking-wide text-sky-800">
         {label}
       </h3>
-      <span className="inline-flex items-center rounded-full bg-sky-100 ring-1 ring-sky-200 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 tabular-nums">
+      <span className="inline-flex items-center rounded-full bg-sky-100 ring-1 ring-sky-200 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 tabular-nums">
         {count}
       </span>
     </div>
@@ -2881,7 +2881,7 @@ function HostingAgentRow({
     >
       <label
         htmlFor={`hosting-agent-${mls}`}
-        className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1"
+        className="block text-[12px] font-semibold uppercase tracking-wider text-neutral-500 mb-1"
       >
         Hosting agent
       </label>
@@ -2930,12 +2930,12 @@ function HostingAgentRow({
         ) : null}
       </div>
       {value.trim().length > 0 && !exactMatch ? (
-        <div className="mt-1 text-[10px] font-medium text-amber-700">
+        <div className="mt-1 text-[11px] font-medium text-amber-700">
           ⚠ Not in the agent roster — pick a name from the list so the
           agent&apos;s phone and photo appear on the slide.
         </div>
       ) : (
-        <div className="mt-1 text-[10px] text-neutral-500">
+        <div className="mt-1 text-[11px] text-neutral-500">
           Defaults to the listing agent. Override if a different agent is
           hosting this open house.
         </div>
@@ -3056,7 +3056,7 @@ function Step2FormatVariant({
                         />
                       </div>
                     ) : (
-                      <div className="mb-2 flex aspect-[4/5] w-full items-center justify-center rounded-lg border border-dashed border-neutral-200 bg-neutral-50 text-[11px] text-neutral-400">
+                      <div className="mb-2 flex aspect-[4/5] w-full items-center justify-center rounded-lg border border-dashed border-neutral-200 bg-neutral-50 text-[12px] text-neutral-400">
                         No preview yet
                       </div>
                     )}
@@ -3064,7 +3064,7 @@ function Step2FormatVariant({
                       <span className="text-sm font-semibold text-neutral-900 line-clamp-1">
                         {t.name}
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider rounded-full bg-gold-500/95 px-2 py-0.5 text-neutral-900">
+                      <span className="text-[11px] font-bold uppercase tracking-wider rounded-full bg-gold-500/95 px-2 py-0.5 text-neutral-900">
                         DB
                       </span>
                     </div>
@@ -3314,7 +3314,7 @@ function Step3Review({
     <section className="space-y-6">
       {/* ─── Header band ────────────────────────────────────────────── */}
       <div>
-        <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-gold-600">
+        <div className="text-[12px] font-bold tracking-[0.18em] uppercase text-gold-600">
           Step 3 of 3
         </div>
         <h2 className="mt-1 text-2xl font-semibold text-neutral-900 leading-tight">
@@ -3356,7 +3356,7 @@ function Step3Review({
               Caption preview
             </h3>
             {overrideActive ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 text-gold-700 text-[10px] font-semibold px-2 py-0.5 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 text-gold-700 text-[11px] font-semibold px-2 py-0.5 uppercase tracking-wider">
                 Custom caption
               </span>
             ) : null}
@@ -3435,7 +3435,7 @@ function Step3Review({
             new request is in flight so the box doesn't blink to empty —
             the status text is the only visual change. */}
         {captionLoading ? (
-          <div className="flex items-center gap-1.5 text-[11px] text-neutral-500 mb-2">
+          <div className="flex items-center gap-1.5 text-[12px] text-neutral-500 mb-2">
             <Loader2
               size={12}
               className="animate-spin"
@@ -3601,7 +3601,7 @@ function CarouselReorderTile({
         {/* Position chip */}
         <span
           aria-hidden="true"
-          className="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-neutral-900/85 text-white text-[11px] font-bold flex items-center justify-center shadow-sm"
+          className="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-neutral-900/85 text-white text-[12px] font-bold flex items-center justify-center shadow-sm"
         >
           {position}
         </span>
@@ -3643,12 +3643,12 @@ function CarouselReorderTile({
           {addressLine}
         </div>
         {cityState ? (
-          <div className="mt-0.5 text-[11px] text-neutral-600 leading-tight truncate">
+          <div className="mt-0.5 text-[12px] text-neutral-600 leading-tight truncate">
             {cityState}
           </div>
         ) : null}
         {ohLabel ? (
-          <div className="mt-1 text-[11px] text-gold-700 font-medium leading-tight truncate">
+          <div className="mt-1 text-[12px] text-gold-700 font-medium leading-tight truncate">
             {ohLabel}
           </div>
         ) : null}
@@ -3693,7 +3693,7 @@ function CaptionPreviewBox({ platform, captionResult }: CaptionPreviewBoxProps) 
           </span>
         )}
       </div>
-      <div className="mt-1.5 flex items-center justify-between text-[11px] text-neutral-500">
+      <div className="mt-1.5 flex items-center justify-between text-[12px] text-neutral-500">
         <span>
           <span
             className={overLimit ? "font-semibold text-red-600" : "text-neutral-700"}
@@ -3828,7 +3828,7 @@ function EditCaptionOverlay({
             placeholder="Write your caption here…"
             autoFocus
           />
-          <p className="mt-2 text-[11px] text-neutral-500">
+          <p className="mt-2 text-[12px] text-neutral-500">
             Caption emojis are allowed. Hashtags will be auto-appended for
             each platform unless you include them in your override.
           </p>
@@ -4110,7 +4110,7 @@ function GeneratingOverlay({
                 />
                 {tile.address ? (
                   <div
-                    className="mt-1 text-[10px] text-neutral-500 text-center leading-tight max-w-[120px] truncate"
+                    className="mt-1 text-[11px] text-neutral-500 text-center leading-tight max-w-[120px] truncate"
                     title={tile.address}
                   >
                     {tile.address}

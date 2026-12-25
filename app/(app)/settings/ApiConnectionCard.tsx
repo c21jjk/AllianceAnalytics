@@ -169,7 +169,7 @@ function StatusBadge({ status }: { status: Status }) {
     disabled: { label: "Paused", cls: "badge-neutral" },
   };
   const m = map[status];
-  return <span className={clsx(m.cls, "text-[10px]")}>{m.label}</span>;
+  return <span className={clsx(m.cls, "text-[11px]")}>{m.label}</span>;
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {

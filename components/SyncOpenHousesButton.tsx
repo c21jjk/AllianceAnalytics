@@ -109,12 +109,12 @@ export default function SyncOpenHousesButton({
       <div className={clsx("flex flex-col items-start gap-1", className)}>
         {button}
         {error !== null && (
-          <span className="text-[11px] text-rose-700">{error}</span>
+          <span className="text-[12px] text-rose-700">{error}</span>
         )}
         {error === null && report !== null && (
           <span
             className={clsx(
-              "text-[11px]",
+              "text-[12px]",
               report.ok ? "text-neutral-500" : "text-amber-700",
             )}
           >

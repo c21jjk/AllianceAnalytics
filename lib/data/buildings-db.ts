@@ -24,7 +24,7 @@ function untyped(): UntypedSupabase {
 export interface BuildingMemberProperty {
   id: string;
   mls_number: string;
-  source_mls: "cmc" | "sjsr" | null;
+  source_mls: "cmc" | "sjsr" | "bright" | null;
   address: string | null;
   city: string | null;
   status: string;
@@ -41,8 +41,8 @@ export interface BuildingRecord {
   members: BuildingMemberProperty[];
 }
 
-function asSourceMls(v: unknown): "cmc" | "sjsr" | null {
-  return v === "cmc" || v === "sjsr" ? v : null;
+function asSourceMls(v: unknown): "cmc" | "sjsr" | "bright" | null {
+  return v === "cmc" || v === "sjsr" || v === "bright" ? v : null;
 }
 
 function shapeMembers(rows: unknown[]): BuildingMemberProperty[] {

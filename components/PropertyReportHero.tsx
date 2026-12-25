@@ -50,7 +50,7 @@ export default function PropertyReportHero({
 
       <div className="p-6 md:p-8">
         {/* Eyebrow */}
-        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+        <div className="text-[12px] font-medium uppercase tracking-wider text-neutral-500">
           Property Report · MLS {property.mls}
         </div>
 
@@ -68,7 +68,7 @@ export default function PropertyReportHero({
         {/* Optional list price chip */}
         {property.list_price ? (
           <div className="mt-4 inline-flex items-center rounded-lg border border-gold-200 bg-gradient-to-br from-gold-50 to-white px-3 py-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-neutral-500">
               List Price
             </span>
             <span className="ml-2 text-sm font-semibold text-gold-700">

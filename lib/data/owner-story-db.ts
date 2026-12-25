@@ -285,11 +285,11 @@ export interface OwnerStoryListing {
   id: string;
   mls_number: string;
   /**
-   * "cmc" | "sjsr" | null. Drives ListTrac portal-strip lookups on the
+   * "cmc" | "sjsr" | "bright" | null. Drives ListTrac portal-strip lookups on the
    * seller-facing story page; nullable for legacy/manual listings without
    * a Paragon feed origin.
    */
-  source_mls: "cmc" | "sjsr" | null;
+  source_mls: "cmc" | "sjsr" | "bright" | null;
   address: string | null;
   city: string | null;
   state: string | null;

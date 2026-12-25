@@ -86,12 +86,12 @@ export default function PostThumbnailGrid({
               )}
             >
               {/* Caption excerpt */}
-              <p className="text-[11px] text-white font-medium line-clamp-1 mb-2">
+              <p className="text-[12px] text-white font-medium line-clamp-1 mb-2">
                 {post.caption}
               </p>
 
               {/* KPI strip */}
-              <div className="flex items-center gap-3 text-[10px] text-white/90 font-medium">
+              <div className="flex items-center gap-3 text-[11px] text-white/90 font-medium">
                 <span className="flex items-center gap-1">
                   <EyeIcon />
                   {formatCompactNumber(post.metrics.reach)}

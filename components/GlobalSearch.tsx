@@ -216,7 +216,7 @@ export default function GlobalSearch() {
         {/* ⌘K hint on the right */}
         <span
           aria-hidden="true"
-          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-0.5 text-[10px] font-medium text-neutral-400 px-1.5 py-0.5 rounded border border-neutral-200 bg-neutral-50"
+          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-0.5 text-[11px] font-medium text-neutral-400 px-1.5 py-0.5 rounded border border-neutral-200 bg-neutral-50"
         >
           <kbd className="font-sans">⌘</kbd>
           <kbd className="font-sans">K</kbd>
@@ -323,7 +323,7 @@ export default function GlobalSearch() {
                     >
                       <ResultThumbnail result={r} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
+                        <div className="flex flex-wrap items-center gap-2 text-[12px] text-neutral-500">
                           {r.posted_at && (
                             <span>{formatShortDate(r.posted_at)}</span>
                           )}
@@ -332,7 +332,7 @@ export default function GlobalSearch() {
                           {r.listing && (
                             <>
                               <span className="text-neutral-300">·</span>
-                              <span className="inline-flex items-center rounded bg-gold-50 px-1.5 py-0.5 text-[10px] font-medium text-gold-800 ring-1 ring-gold-200">
+                              <span className="inline-flex items-center rounded bg-gold-50 px-1.5 py-0.5 text-[11px] font-medium text-gold-800 ring-1 ring-gold-200">
                                 MLS #{r.listing.mls_number}
                               </span>
                             </>
@@ -345,7 +345,7 @@ export default function GlobalSearch() {
                           />
                         </div>
                       </div>
-                      <div className="shrink-0 text-right text-[11px] text-neutral-500 leading-snug">
+                      <div className="shrink-0 text-right text-[12px] text-neutral-500 leading-snug">
                         <div>
                           <span className="font-semibold text-neutral-800">
                             {formatCompactNumber(r.reach)}

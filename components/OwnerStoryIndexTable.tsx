@@ -273,7 +273,7 @@ export default function OwnerStoryIndexTable({ rows }: Props) {
         </div>
       ) : (
         <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
-          <div className="hidden md:grid md:grid-cols-[36px_minmax(0,_3fr)_minmax(0,_1fr)_minmax(0,_1.4fr)_minmax(0,_1.2fr)_auto] gap-3 px-4 py-2 bg-neutral-50 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
+          <div className="hidden md:grid md:grid-cols-[36px_minmax(0,_3fr)_minmax(0,_1fr)_minmax(0,_1.4fr)_minmax(0,_1.2fr)_auto] gap-3 px-4 py-2 bg-neutral-50 text-[12px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
             <div>
               <input
                 type="checkbox"
@@ -331,7 +331,7 @@ export default function OwnerStoryIndexTable({ rows }: Props) {
                       </Link>
                       {row.building_id && row.building_unit_count > 1 ? (
                         <span
-                          className="shrink-0 inline-flex items-center rounded bg-gold-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-gold-800"
+                          className="shrink-0 inline-flex items-center rounded bg-gold-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-800"
                           title={`${row.building_unit_count} units in this building`}
                         >
                           {row.building_unit_count} units
@@ -441,7 +441,7 @@ function StatusPill({ status }: { status: OwnerStoryIndexRow["status"] }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${styles[status]}`}
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium ${styles[status]}`}
     >
       {label[status]}
     </span>

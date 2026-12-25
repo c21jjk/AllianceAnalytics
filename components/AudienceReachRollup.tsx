@@ -86,10 +86,10 @@ export default function AudienceReachRollup({
               <div key={loc.label} className="flex items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] text-neutral-600 truncate">
+                    <span className="text-[12px] text-neutral-600 truncate">
                       {loc.label}
                     </span>
-                    <span className="text-[11px] font-semibold text-neutral-900 whitespace-nowrap">
+                    <span className="text-[12px] font-semibold text-neutral-900 whitespace-nowrap">
                       {formatPercent(loc.share)}
                     </span>
                   </div>
@@ -115,10 +115,10 @@ export default function AudienceReachRollup({
               <div key={age.label} className="flex items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] text-neutral-600 truncate">
+                    <span className="text-[12px] text-neutral-600 truncate">
                       {age.label}
                     </span>
-                    <span className="text-[11px] font-semibold text-neutral-900 whitespace-nowrap">
+                    <span className="text-[12px] font-semibold text-neutral-900 whitespace-nowrap">
                       {formatPercent(age.share)}
                     </span>
                   </div>
@@ -144,10 +144,10 @@ export default function AudienceReachRollup({
               <div key={gender.label} className="flex items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] text-neutral-600 truncate">
+                    <span className="text-[12px] text-neutral-600 truncate">
                       {gender.label}
                     </span>
-                    <span className="text-[11px] font-semibold text-neutral-900 whitespace-nowrap">
+                    <span className="text-[12px] font-semibold text-neutral-900 whitespace-nowrap">
                       {formatPercent(gender.share)}
                     </span>
                   </div>

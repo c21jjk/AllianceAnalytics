@@ -154,7 +154,7 @@ export default function MlsNumberInline({
         </button>
         {error ? (
           <span
-            className="text-[11px] text-rose-600 ml-1 truncate max-w-xs"
+            className="text-[12px] text-rose-600 ml-1 truncate max-w-xs"
             title={error}
           >
             {error}
@@ -183,7 +183,7 @@ export default function MlsNumberInline({
           )}
         >
           {feed ? (
-            <span className="text-[10px] font-semibold uppercase tracking-wide opacity-70">
+            <span className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
               {FEED_LABEL[feed]}
             </span>
           ) : null}
@@ -192,7 +192,7 @@ export default function MlsNumberInline({
             <CheckIcon className="w-3 h-3 opacity-70" />
           ) : (
             <span
-              className="text-[10px] italic opacity-60"
+              className="text-[11px] italic opacity-60"
               title="Hashtag captured — listing will auto-fill on next RETS sync"
             >
               · pending
@@ -203,7 +203,7 @@ export default function MlsNumberInline({
           <button
             type="button"
             onClick={startEdit}
-            className="text-[11px] text-neutral-500 hover:text-neutral-800 underline-offset-2 hover:underline"
+            className="text-[12px] text-neutral-500 hover:text-neutral-800 underline-offset-2 hover:underline"
           >
             Edit
           </button>

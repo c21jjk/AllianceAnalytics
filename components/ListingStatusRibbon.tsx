@@ -35,7 +35,7 @@ export default function ListingStatusRibbon({
     return (
       <div
         className={clsx(
-          "absolute inset-x-0 bottom-0 text-center text-[8px] font-bold uppercase tracking-wide leading-tight py-0.5 backdrop-blur-[1px]",
+          "absolute inset-x-0 bottom-0 text-center text-[10px] font-bold uppercase tracking-wide leading-tight py-0.5 backdrop-blur-[1px]",
           isPosted
             ? "bg-gold-500/85 text-white"
             : "bg-neutral-900/80 text-white",

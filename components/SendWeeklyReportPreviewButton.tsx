@@ -91,7 +91,7 @@ export default function SendWeeklyReportPreviewButton() {
             </>
           ) : null}
           Message id:{" "}
-          <code className="font-mono text-[11px] bg-emerald-50 px-1 py-0.5 rounded border border-emerald-100">
+          <code className="font-mono text-[12px] bg-emerald-50 px-1 py-0.5 rounded border border-emerald-100">
             {feedback.messageId}
           </code>
         </p>

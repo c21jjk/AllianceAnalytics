@@ -70,7 +70,7 @@ export default function MlsHealthPill({
     >
       <span
         aria-hidden="true"
-        className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-neutral-100 ring-1 ring-neutral-200 text-[9px] font-bold text-neutral-700 tracking-tight"
+        className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-neutral-100 ring-1 ring-neutral-200 text-[10px] font-bold text-neutral-700 tracking-tight"
       >
         {health.short_label.slice(0, 2).toUpperCase()}
       </span>

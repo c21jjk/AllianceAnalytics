@@ -9,24 +9,16 @@ import { formatRelativeTime } from "@/lib/format";
 
 interface Props {
   rows: AgentOutboxRow[];
+  /** Shown when there are no rows. */
+  empty: string;
 }
 
 /**
- * Pending agent notifications — admin view.
- *
- * Phase 5 surfaces every published post that should have triggered an
- * agent notification but hasn't been delivered yet. Each row gives Larissa
- * a one-click "Email agent" mailto with a pre-filled body. Clicking marks
- * the row acknowledged so it falls off the pending list.
- *
- * Rows missing an agent_email render disabled with a "Fill in agent email"
- * deep-link to the property detail page (where NullAgentEmailWarning has
- * the inline editor).
- *
- * Phase 6 will replace the mailto path with a Resend auto-send and this
- * table flips to a read-only audit view.
+ * Rows an admin can act on. "Email agent" opens a pre-filled message in the
+ * mail app and marks the row handled. Rows with no email link to the listing,
+ * where one can be added.
  */
-export default function AgentOutboxTable({ rows }: Props) {
+export default function AgentOutboxTable({ rows, empty }: Props) {
   const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(
     new Set(),
   );
@@ -63,19 +55,18 @@ export default function AgentOutboxTable({ rows }: Props) {
   if (visibleRows.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/50 px-4 py-10 text-center text-sm text-neutral-500">
-        Nothing pending — every recent post about a property has been routed
-        to its listing agent.
+        {empty}
       </div>
     );
   }
 
   return (
     <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
-      <div className="hidden md:grid md:grid-cols-[64px_minmax(0,_2.5fr)_minmax(0,_1.5fr)_minmax(0,_1fr)_auto] gap-3 px-4 py-2 bg-neutral-50 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
+      <div className="hidden md:grid md:grid-cols-[64px_minmax(0,_2.5fr)_minmax(0,_1.5fr)_minmax(0,_1fr)_auto] gap-3 px-4 py-2 bg-neutral-50 text-[12px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
         <div></div>
         <div>Post / Listing</div>
         <div>Agent</div>
-        <div>Published</div>
+        <div>When</div>
         <div className="text-right">Action</div>
       </div>
       <ul className="divide-y divide-neutral-200">
@@ -110,7 +101,7 @@ export default function AgentOutboxTable({ rows }: Props) {
                   {row.property_address ?? row.property_mls ?? "Unknown listing"}
                 </Link>
                 {row.notification_type === "status_flip" ? (
-                  <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider">
+                  <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider">
                     <span
                       className={
                         "rounded px-1.5 py-0.5 ring-1 " +
@@ -124,7 +115,7 @@ export default function AgentOutboxTable({ rows }: Props) {
                         : "Under contract"}
                     </span>
                     <span className="text-neutral-500 normal-case font-normal tracking-normal">
-                      Status-flip notification
+                      Status change
                     </span>
                   </div>
                 ) : null}
@@ -134,7 +125,7 @@ export default function AgentOutboxTable({ rows }: Props) {
                   </p>
                 ) : null}
                 {row.post_urls.length > 0 ? (
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-neutral-500">
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-neutral-500">
                     {row.post_urls.map((url, idx) => (
                       <a
                         key={idx}
@@ -191,7 +182,7 @@ export default function AgentOutboxTable({ rows }: Props) {
                   </Link>
                 )}
                 {isError ? (
-                  <span className="text-[10px] text-rose-700 font-medium">
+                  <span className="text-[11px] text-rose-700 font-medium">
                     {errorRow?.message}
                   </span>
                 ) : null}

@@ -37,13 +37,6 @@ export interface AgentOutboxRow {
   last_error: string | null;
 }
 
-export interface OutboxCounts {
-  total_pending: number;
-  total_acknowledged: number;
-  /** Pending and missing the email needed to deliver. */
-  blocked_no_email: number;
-}
-
 /**
  * Build the mailto template (subject + body) for an outbox row. Pure
  * function so the client component can call it without an extra round-trip.

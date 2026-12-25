@@ -192,11 +192,11 @@ export default function MergeWithDialog({
                     <div className="flex items-center gap-1.5">
                       <PlatformPill platform={c.platform} />
                       {c.current_group_method === "auto" ? (
-                        <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600">
+                        <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600">
                           In auto group
                         </span>
                       ) : null}
-                      <span className="text-[11px] text-neutral-500">
+                      <span className="text-[12px] text-neutral-500">
                         {formatTime(c.posted_at)}
                       </span>
                     </div>
@@ -262,7 +262,7 @@ function PlatformPill({ platform }: { platform: Platform }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
         styles,
       )}
       style={fallback}

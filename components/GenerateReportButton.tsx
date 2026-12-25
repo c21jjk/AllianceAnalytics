@@ -104,7 +104,7 @@ export default function GenerateReportButton({
   const isHero = size === "hero";
   const buttonLabel =
     label ?? (isHero ? "Generate Seller Report" : "Generate seller report");
-  const feedbackTextClass = isHero ? "text-sm" : "text-[11px]";
+  const feedbackTextClass = isHero ? "text-sm" : "text-[12px]";
 
   return (
     <div className={clsx("flex flex-col items-stretch gap-2", className)}>

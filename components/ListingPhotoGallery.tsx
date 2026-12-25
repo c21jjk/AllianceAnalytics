@@ -211,7 +211,7 @@ export default function ListingPhotoGallery({
                 number means the same thing on both screens. */}
             <span
               className={[
-                "absolute bottom-1 left-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded px-1.5 text-[10px] font-bold tabular-nums leading-none",
+                "absolute bottom-1 left-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded px-1.5 text-[11px] font-bold tabular-nums leading-none",
                 idx === 0
                   ? "bg-gold-500 text-white"
                   : "bg-neutral-900/75 text-white backdrop-blur-sm",
@@ -221,7 +221,7 @@ export default function ListingPhotoGallery({
               {idx + 1}
             </span>
             {idx === 0 ? (
-              <span className="absolute top-1 left-1 rounded bg-gold-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+              <span className="absolute top-1 left-1 rounded bg-gold-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 Hero
               </span>
             ) : null}

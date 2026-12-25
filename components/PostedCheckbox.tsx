@@ -144,7 +144,7 @@ export default function PostedCheckbox({
       }}
       title={error ?? title}
       className={clsx(
-        "inline-flex items-center gap-1.5 py-0.5 text-[11px] font-medium transition-colors text-left",
+        "inline-flex items-center gap-1.5 py-0.5 text-[12px] font-medium transition-colors text-left",
         value ? "text-emerald-700" : "text-neutral-500 hover:text-neutral-800",
         locked && "cursor-default",
         isPending && "opacity-60",
@@ -167,7 +167,7 @@ export default function PostedCheckbox({
       {locked ? (
         <span
           aria-hidden="true"
-          className="text-[9px] uppercase tracking-wide text-emerald-600"
+          className="text-[10px] uppercase tracking-wide text-emerald-600"
         >
           auto
         </span>

@@ -49,14 +49,14 @@ export default function PropertyKpiRollup({
             "flex flex-col",
           )}
         >
-          <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
             {tile.label}
           </span>
           <span className="mt-2 text-2xl font-semibold tabular-nums text-neutral-900">
             {tile.value}
           </span>
           {tile.sublabel ? (
-            <span className="mt-1 text-[11px] text-neutral-500">
+            <span className="mt-1 text-[12px] text-neutral-500">
               {tile.sublabel}
             </span>
           ) : null}

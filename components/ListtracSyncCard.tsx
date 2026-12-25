@@ -112,7 +112,7 @@ export default function ListtracSyncCard({
       <div>
         <span
           className={clsx(
-            "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium",
+            "inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-medium",
             pillClass,
           )}
         >
@@ -152,19 +152,19 @@ export default function ListtracSyncCard({
           </div>
           {result.errors.length > 0 ? (
             <details className="pt-1">
-              <summary className="cursor-pointer text-rose-700 text-[11px]">
+              <summary className="cursor-pointer text-rose-700 text-[12px]">
                 {result.errors.length} per-listing error
                 {result.errors.length === 1 ? "" : "s"}
               </summary>
               <ul className="mt-1 space-y-0.5 pl-3">
                 {result.errors.slice(0, 8).map((e, idx) => (
-                  <li key={idx} className="text-rose-600 text-[11px]">
+                  <li key={idx} className="text-rose-600 text-[12px]">
                     {e.mls_number ? <span className="font-mono">{e.mls_number}: </span> : null}
                     {e.message.slice(0, 140)}
                   </li>
                 ))}
                 {result.errors.length > 8 ? (
-                  <li className="text-rose-500 text-[11px]">
+                  <li className="text-rose-500 text-[12px]">
                     …and {result.errors.length - 8} more
                   </li>
                 ) : null}
@@ -180,7 +180,7 @@ export default function ListtracSyncCard({
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex flex-col">
-      <span className="text-[10px] uppercase tracking-wider text-neutral-500">
+      <span className="text-[11px] uppercase tracking-wider text-neutral-500">
         {label}
       </span>
       <span className="text-sm font-semibold text-neutral-900">{value}</span>

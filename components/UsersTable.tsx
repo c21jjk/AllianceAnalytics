@@ -207,7 +207,7 @@ function UserRowEditor({ row }: { row: UsersTableRow }) {
           />
           {row.full_name ?? "—"}
           {row.is_self ? (
-            <span className="ml-2 text-[10px] uppercase tracking-wide text-neutral-400">
+            <span className="ml-2 text-[11px] uppercase tracking-wide text-neutral-400">
               you
             </span>
           ) : null}
@@ -242,7 +242,7 @@ function UserRowEditor({ row }: { row: UsersTableRow }) {
                   : "Re-enable this account"
             }
             className={clsx(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1",
+              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium ring-1",
               active
                 ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
                 : "bg-neutral-100 text-neutral-600 ring-neutral-200",

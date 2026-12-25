@@ -152,7 +152,7 @@ export default function AccountMenu({ profile }: AccountMenuProps) {
 
           {isAdmin ? (
             <>
-              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-neutral-400">
+              <div className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-neutral-400">
                 Admin
               </div>
               {/* 2026-08-05 (John) — Outbox moved out of the top nav. It is

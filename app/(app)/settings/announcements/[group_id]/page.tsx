@@ -70,32 +70,32 @@ export default async function AnnouncementDetailPage({ params }: PageProps) {
 
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Audience
           </div>
           <div className="mt-1 text-neutral-800 font-medium">
             {candidate.audience.label}
           </div>
-          <div className="text-[11px] text-neutral-500 font-mono">
+          <div className="text-[12px] text-neutral-500 font-mono">
             {announcement?.audience_scope ?? candidate.audience.scope_raw}
           </div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Recipients
           </div>
           <div className="mt-1 text-neutral-800 font-medium text-lg">
             {announcement?.recipient_count ??
               candidate.recipient_emails.length}
           </div>
-          <div className="text-[11px] text-neutral-500">
+          <div className="text-[12px] text-neutral-500">
             {announcement
               ? "delivered"
               : `${candidate.recipient_emails.length} would receive (preview)`}
           </div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             {announcement ? "Sent" : "Status"}
           </div>
           <div className="mt-1 text-neutral-800 font-medium">
@@ -104,7 +104,7 @@ export default async function AnnouncementDetailPage({ params }: PageProps) {
               : "Not yet announced"}
           </div>
           {announcement?.last_error ? (
-            <div className="text-[11px] text-red-700 mt-1">
+            <div className="text-[12px] text-red-700 mt-1">
               ✗ {announcement.last_error}
             </div>
           ) : null}
@@ -112,7 +112,7 @@ export default async function AnnouncementDetailPage({ params }: PageProps) {
       </div>
 
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
-        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">
+        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[12px] text-neutral-500 uppercase tracking-wider font-semibold">
           Email preview
         </div>
         <iframe

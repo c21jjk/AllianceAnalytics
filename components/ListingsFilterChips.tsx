@@ -67,7 +67,7 @@ function Chip({
       type="button"
       onClick={onClick}
       className={clsx(
-        "px-2.5 py-1 text-[11px] font-medium rounded transition",
+        "px-2.5 py-1 text-[12px] font-medium rounded transition",
         active
           ? "bg-neutral-900 text-white"
           : "text-neutral-600 hover:text-neutral-900",

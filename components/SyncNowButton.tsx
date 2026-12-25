@@ -210,7 +210,7 @@ export default function SyncNowButton({ className }: SyncNowButtonProps) {
         }))}
         footer={
           grouper ? (
-            <span className="text-[11px] text-neutral-400">
+            <span className="text-[12px] text-neutral-400">
               merged: +{grouper.groups_created} groups,{" "}
               {grouper.posts_assigned} posts
             </span>
@@ -267,7 +267,7 @@ function SyncGroup(props: {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
           {props.title}
         </span>
         <button
@@ -306,7 +306,7 @@ function SyncGroup(props: {
 
 function Pill({ label, state }: { label: string; state: PillState }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-[11px] leading-tight">
+    <div className="flex items-start justify-between gap-3 text-[12px] leading-tight">
       <span className="text-neutral-700 font-medium">{label}</span>
       <span className="text-right flex-1 min-w-0">
         {state.status === "idle" ? (

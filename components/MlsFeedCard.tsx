@@ -100,20 +100,20 @@ function StatusBadge({
 }) {
   if (!active) {
     return (
-      <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[10px]">
+      <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[11px]">
         Paused
       </span>
     );
   }
   if (configured) {
     return (
-      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[10px]">
+      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[11px]">
         Configured
       </span>
     );
   }
   return (
-    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[10px]">
+    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[11px]">
       Incomplete
     </span>
   );
@@ -122,7 +122,7 @@ function StatusBadge({
 function FeedTypeBadge({ feedType }: { feedType: "rets" | "reso_web_api" }) {
   const label = feedType === "rets" ? "RETS" : "RESO Web API";
   return (
-    <span className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[10px] uppercase tracking-wide">
+    <span className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[11px] uppercase tracking-wide">
       {label}
     </span>
   );

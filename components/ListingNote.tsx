@@ -146,7 +146,7 @@ export function ListingNoteButton({ className }: { className?: string }) {
       )}
     >
       {hasNotes || held ? <NoteGlyphSolid /> : <NoteGlyphOutline />}
-      <span className="text-[8.5px] font-semibold uppercase tracking-[0.07em]">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.07em]">
         Notes
         {count > 1 ? (
           <span className="tabular-nums"> {count}</span>
@@ -179,7 +179,7 @@ export function ListingNoteLine() {
             e.stopPropagation();
             setOpen(!open);
           }}
-          className="group mt-1.5 flex w-full items-center gap-1.5 text-left text-[11px] text-neutral-500 overflow-hidden"
+          className="group mt-1.5 flex w-full items-center gap-1.5 text-left text-[12px] text-neutral-500 overflow-hidden"
         >
           <MiniGlyph held={Boolean(hold)} />
           <span className="shrink-0 font-medium text-neutral-700">
@@ -204,7 +204,7 @@ export function ListingNoteLine() {
             e.stopPropagation();
             setOpen(true);
           }}
-          className="mt-1.5 flex items-center gap-1.5 text-left text-[11px] text-amber-700"
+          className="mt-1.5 flex items-center gap-1.5 text-left text-[12px] text-amber-700"
         >
           <MiniGlyph held />
           <span className="font-medium">
@@ -237,7 +237,7 @@ export function ListingNotePanel() {
 export function ListingNoteCard({ mlsNumber }: { mlsNumber: string }) {
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-card">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-2">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-2">
         Notes
       </div>
       <ListingNoteProvider mlsNumber={mlsNumber} pinned>
@@ -378,7 +378,7 @@ function NotePanel() {
       )}
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[9.5px] font-bold uppercase tracking-[0.11em] text-neutral-500">
+        <span className="text-[10px] font-bold uppercase tracking-[0.11em] text-neutral-500">
           Notes
           {entries && entries.length > 0 ? ` · ${entries.length}` : ""}
         </span>
@@ -386,7 +386,7 @@ function NotePanel() {
           <button
             type="button"
             onClick={() => ctx.setOpen(false)}
-            className="text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2"
+            className="text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2"
           >
             Hide
           </button>
@@ -394,9 +394,9 @@ function NotePanel() {
       </div>
 
       {loading && entries === null ? (
-        <p className="py-1 text-[11px] text-neutral-400">Loading…</p>
+        <p className="py-1 text-[12px] text-neutral-400">Loading…</p>
       ) : entries && entries.length === 0 ? (
-        <p className="py-1 text-[11px] text-neutral-400">
+        <p className="py-1 text-[12px] text-neutral-400">
           No notes yet. First one goes below.
         </p>
       ) : (
@@ -410,10 +410,10 @@ function NotePanel() {
               )}
             >
               <div className="flex items-baseline gap-1.5">
-                <span className="text-[11px] font-semibold text-neutral-800">
+                <span className="text-[12px] font-semibold text-neutral-800">
                   {entry.author_name}
                 </span>
-                <span className="text-[10px] text-neutral-400">
+                <span className="text-[11px] text-neutral-400">
                   {longWhen(entry.created_at)}
                 </span>
               </div>
@@ -441,7 +441,7 @@ function NotePanel() {
           missing it is a post going out that shouldn't have. */}
       <label
         className={clsx(
-          "mt-2 flex items-center gap-2 rounded-[7px] border px-2 py-1.5 text-[11px] font-medium cursor-pointer select-none",
+          "mt-2 flex items-center gap-2 rounded-[7px] border px-2 py-1.5 text-[12px] font-medium cursor-pointer select-none",
           held
             ? "border-amber-200 bg-amber-50 text-amber-800"
             : "border-neutral-200 bg-neutral-50 text-neutral-600",
@@ -466,7 +466,7 @@ function NotePanel() {
         </span>
         Hold — don&rsquo;t post yet
         {serverHeld && serverHoldBy ? (
-          <span className="ml-auto text-[10px] font-normal opacity-80">
+          <span className="ml-auto text-[11px] font-normal opacity-80">
             set by {serverHoldBy}
           </span>
         ) : null}
@@ -486,7 +486,7 @@ function NotePanel() {
             the listing. Names mentioned in the text pre-tick themselves. */}
         {teammates.length > 0 ? (
           <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-            <span className="text-[9.5px] font-bold uppercase tracking-[0.09em] text-neutral-400">
+            <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-neutral-400">
               Email
             </span>
             {teammates.map((mate) => {
@@ -498,7 +498,7 @@ function NotePanel() {
                   onClick={() => toggleNotify(mate.id)}
                   aria-pressed={on}
                   className={clsx(
-                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium transition-colors",
                     on
                       ? "border-neutral-900 bg-neutral-900 text-white"
                       : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400",
@@ -510,7 +510,7 @@ function NotePanel() {
               );
             })}
             {held !== serverHeld ? (
-              <span className="text-[10px] text-amber-700">
+              <span className="text-[11px] text-amber-700">
                 {held
                   ? "everyone gets the hold notice"
                   : "everyone gets the all-clear"}
@@ -522,16 +522,16 @@ function NotePanel() {
         <div className="mt-1.5 flex items-center gap-2">
           <span
             className={clsx(
-              "text-[10px] tabular-nums",
+              "text-[11px] tabular-nums",
               remaining < 0 ? "text-red-700" : "text-neutral-400",
             )}
           >
             {draft.trim().length} / {MAX_NOTE_LENGTH}
           </span>
           {error ? (
-            <span className="text-[10px] text-red-700">{error}</span>
+            <span className="text-[11px] text-red-700">{error}</span>
           ) : sentTo && sentTo.length > 0 ? (
-            <span className="text-[10px] text-emerald-700">
+            <span className="text-[11px] text-emerald-700">
               Emailed {sentTo.join(", ")}
             </span>
           ) : null}
@@ -545,7 +545,7 @@ function NotePanel() {
                 setHeld(serverHeld);
                 ctx.setOpen(false);
               }}
-              className="ml-auto text-[10.5px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2"
+              className="ml-auto text-[11px] text-neutral-400 hover:text-neutral-700 underline underline-offset-2"
             >
               Cancel
             </button>
@@ -554,7 +554,7 @@ function NotePanel() {
             type="button"
             onClick={handleSave}
             disabled={!canSave || isPending}
-            className="rounded-md bg-neutral-900 px-3 py-1 text-[11px] font-semibold text-white hover:bg-neutral-800 disabled:opacity-40 disabled:hover:bg-neutral-900"
+            className="rounded-md bg-neutral-900 px-3 py-1 text-[12px] font-semibold text-white hover:bg-neutral-800 disabled:opacity-40 disabled:hover:bg-neutral-900"
           >
             {isPending
               ? "Saving…"
@@ -583,7 +583,7 @@ export function ListingHoldChip({ className }: { className?: string }) {
     <span
       title={`On hold — set by ${ctx.hold.set_by_name}. Notes explain why.`}
       className={clsx(
-        "ml-1.5 inline-flex items-center align-[1px] rounded px-1.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-800 bg-amber-50 ring-1 ring-amber-200",
+        "ml-1.5 inline-flex items-center align-[1px] rounded px-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-800 bg-amber-50 ring-1 ring-amber-200",
         className,
       )}
     >

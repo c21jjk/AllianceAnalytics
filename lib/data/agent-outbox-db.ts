@@ -3,7 +3,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/types";
 import type {
   AgentOutboxRow,
-  OutboxCounts,
   OutboxNotificationType,
 } from "./agent-outbox-shared";
 import {
@@ -29,7 +28,7 @@ import {
 
 // Re-export the client-safe types so existing imports keep working without
 // every consumer needing to switch to the shared file directly.
-export type { AgentOutboxRow, OutboxCounts, OutboxNotificationType };
+export type { AgentOutboxRow, OutboxNotificationType };
 export { buildOutboxMailto } from "./agent-outbox-shared";
 
 export interface PostUrlEntry {
@@ -205,45 +204,59 @@ export async function markOutboxAcknowledged(args: {
   return { ok: true };
 }
 
+const OUTBOX_POST_DAYS = 30;
+const OUTBOX_FLIP_DAYS = 14;
+
+export interface OutboxOverview {
+  /** Published posts whose agent never heard about it: no email or a failure. */
+  attention: AgentOutboxRow[];
+  /** Recent under contract / sold changes. Optional personal note. */
+  flips: AgentOutboxRow[];
+  /** Emails that went out on their own, newest first. */
+  sent: AgentOutboxRow[];
+}
+
 /**
- * List rows for the admin pending-notifications view. Newest first; joins
- * the property's MLS + address so the view doesn't need a second query.
+ * Everything the Agent Outbox page shows, last 30 days.
+ *
+ * An agent with several listings in one roundup gets ONE email. The other rows
+ * stay unsent on purpose, so they are matched to the sibling that was sent and
+ * left out of `attention`. Counting them as pending is what made the page look
+ * like a backlog of hundreds.
  */
-export async function fetchOutboxRows(opts: {
-  limit?: number;
-  onlyPending?: boolean;
-} = {}): Promise<AgentOutboxRow[]> {
+export async function fetchOutboxOverview(): Promise<OutboxOverview> {
   const supabase = createAdminClient();
-  const limit = opts.limit ?? 50;
+  const daysAgo = (d: number) =>
+    new Date(Date.now() - d * 86_400_000).toISOString();
+  const cols =
+    "id, notification_type, generated_post_id, property_id, agent_name, agent_email, agent_phone, created_at, sent_at, delivery_method, acknowledged_at, caption_snippet, post_urls, thumbnail_url, story_url_path, flip_to_status, flip_at, last_error, properties(mls_number, address)";
+  const [postRes, flipRes] = await Promise.all([
+    supabase
+      .from("agent_post_outbox")
+      .select(cols)
+      .neq("notification_type", "status_flip")
+      .gte("created_at", daysAgo(OUTBOX_POST_DAYS))
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase
+      .from("agent_post_outbox")
+      .select(cols)
+      .eq("notification_type", "status_flip")
+      .is("sent_at", null)
+      .gte("created_at", daysAgo(OUTBOX_FLIP_DAYS))
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+  if (postRes.error) console.error("[outbox] posts:", postRes.error.message);
+  if (flipRes.error) console.error("[outbox] flips:", flipRes.error.message);
 
-  let query = supabase
-    .from("agent_post_outbox")
-    .select(
-      "id, notification_type, generated_post_id, property_id, agent_name, agent_email, agent_phone, created_at, sent_at, delivery_method, acknowledged_at, caption_snippet, post_urls, thumbnail_url, story_url_path, flip_to_status, flip_at, last_error, properties(mls_number, address)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (opts.onlyPending) {
-    query = query.is("sent_at", null);
-  }
-
-  const { data, error } = await query;
-  if (error || !data) return [];
-
-  type Row = (typeof data)[number];
-  const out: AgentOutboxRow[] = [];
-  for (const r of data as Row[]) {
+  type Row = NonNullable<typeof postRes.data>[number];
+  const shape = (r: Row): AgentOutboxRow => {
     const prop = Array.isArray(r.properties) ? r.properties[0] : r.properties;
-    const ntype: OutboxNotificationType =
-      r.notification_type === "status_flip" ? "status_flip" : "post_published";
-    const flipTo =
-      r.flip_to_status === "pending" || r.flip_to_status === "sold"
-        ? r.flip_to_status
-        : null;
-    out.push({
+    return {
       id: r.id,
-      notification_type: ntype,
+      notification_type:
+        r.notification_type === "status_flip" ? "status_flip" : "post_published",
       generated_post_id: r.generated_post_id,
       property_id: r.property_id,
       property_mls: prop?.mls_number ?? null,
@@ -259,40 +272,28 @@ export async function fetchOutboxRows(opts: {
       post_urls: parseUrls(r.post_urls),
       thumbnail_url: r.thumbnail_url,
       story_url_path: r.story_url_path,
-      flip_to_status: flipTo,
+      flip_to_status:
+        r.flip_to_status === "pending" || r.flip_to_status === "sold"
+          ? r.flip_to_status
+          : null,
       flip_at: r.flip_at,
       last_error: r.last_error,
-    });
-  }
-  return out;
-}
-
-export async function fetchOutboxCounts(): Promise<OutboxCounts> {
-  const supabase = createAdminClient();
-  try {
-    const [pendingRes, ackRes, blockedRes] = await Promise.all([
-      supabase
-        .from("agent_post_outbox")
-        .select("id", { count: "exact", head: true })
-        .is("sent_at", null),
-      supabase
-        .from("agent_post_outbox")
-        .select("id", { count: "exact", head: true })
-        .not("acknowledged_at", "is", null),
-      supabase
-        .from("agent_post_outbox")
-        .select("id", { count: "exact", head: true })
-        .is("sent_at", null)
-        .is("agent_email", null),
-    ]);
-    return {
-      total_pending: pendingRes.count ?? 0,
-      total_acknowledged: ackRes.count ?? 0,
-      blocked_no_email: blockedRes.count ?? 0,
     };
-  } catch {
-    return { total_pending: 0, total_acknowledged: 0, blocked_no_email: 0 };
-  }
+  };
+
+  const posts = (postRes.data ?? []).map(shape);
+  const key = (r: AgentOutboxRow) =>
+    `${r.generated_post_id}|${(r.agent_email ?? "").trim().toLowerCase()}`;
+  const sent = posts.filter((r) => r.sent_at);
+  const coveredKeys = new Set(sent.filter((r) => r.agent_email).map(key));
+
+  return {
+    attention: posts.filter(
+      (r) => !r.sent_at && !(r.agent_email && coveredKeys.has(key(r))),
+    ),
+    flips: (flipRes.data ?? []).map(shape),
+    sent,
+  };
 }
 
 /**

@@ -68,13 +68,13 @@ export default function OfficeCard({ office }: Props) {
 function ActiveBadge({ active }: { active: boolean }) {
   if (active) {
     return (
-      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[10px]">
+      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[11px]">
         Active
       </span>
     );
   }
   return (
-    <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[10px]">
+    <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[11px]">
       Inactive
     </span>
   );
@@ -83,13 +83,13 @@ function ActiveBadge({ active }: { active: boolean }) {
 function ProfileBadge({ complete }: { complete: boolean }) {
   if (complete) {
     return (
-      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[10px]">
+      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[11px]">
         Profile complete
       </span>
     );
   }
   return (
-    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[10px]">
+    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[11px]">
       Profile incomplete
     </span>
   );

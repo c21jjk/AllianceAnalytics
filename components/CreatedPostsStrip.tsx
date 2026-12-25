@@ -154,7 +154,7 @@ export default function CreatedPostsStrip({
           if (list.length === 0) return null;
           return (
             <div key={pt} className="space-y-2">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                 {POST_TYPE_DISPLAY[pt]} · {list.length}
               </div>
               <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1">
@@ -221,7 +221,7 @@ function CreatedPostThumb({ post, pending, onDelete }: CreatedPostThumbProps) {
           {/* Status badge top-left */}
           <span
             className={[
-              "absolute top-1.5 left-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+              "absolute top-1.5 left-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
               post.is_posted
                 ? "bg-emerald-600 text-white"
                 : post.status === "scheduled"
@@ -253,7 +253,7 @@ function CreatedPostThumb({ post, pending, onDelete }: CreatedPostThumbProps) {
               </span>
               {typeof post.reel_duration_ms === "number" &&
               post.reel_duration_ms > 0 ? (
-                <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
                   {formatReelDuration(post.reel_duration_ms)}
                 </span>
               ) : null}
@@ -261,11 +261,11 @@ function CreatedPostThumb({ post, pending, onDelete }: CreatedPostThumbProps) {
           ) : null}
         </div>
         <div className="px-2 py-2">
-          <div className="text-[11px] font-mono text-neutral-500">
+          <div className="text-[12px] font-mono text-neutral-500">
             {post.format === "story_9x16" ? "9:16" : post.format === "portrait_4x5" ? "4:5" : "Square"}{" "}
             · {post.variant}
           </div>
-          <div className="mt-1 text-[11px] text-neutral-500">
+          <div className="mt-1 text-[12px] text-neutral-500">
             Edited {formatRelative(post.updated_at)}
           </div>
         </div>
@@ -285,7 +285,7 @@ function CreatedPostThumb({ post, pending, onDelete }: CreatedPostThumbProps) {
                 onDelete(post.id);
               }}
               disabled={pending}
-              className="text-[10px] font-semibold uppercase tracking-wide text-rose-700 hover:text-rose-900 disabled:opacity-60"
+              className="text-[11px] font-semibold uppercase tracking-wide text-rose-700 hover:text-rose-900 disabled:opacity-60"
             >
               {pending ? "Deleting…" : "Delete"}
             </button>
@@ -296,7 +296,7 @@ function CreatedPostThumb({ post, pending, onDelete }: CreatedPostThumbProps) {
                 e.stopPropagation();
                 setConfirming(false);
               }}
-              className="text-[10px] text-neutral-500 hover:text-neutral-700"
+              className="text-[11px] text-neutral-500 hover:text-neutral-700"
             >
               Cancel
             </button>

@@ -178,8 +178,8 @@ export default function AutoReelLaunchButton({
           onClick={handleClick}
           className={
             pendingDraft
-              ? "relative inline-flex items-center justify-center gap-1.5 rounded-md border border-gold-500 bg-gold-50 px-2.5 py-1.5 text-[11px] font-semibold text-gold-800 hover:bg-gold-100 transition-colors"
-              : "relative inline-flex items-center justify-center gap-1.5 rounded-md border border-gold-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-gold-800 hover:border-gold-400 hover:bg-gold-50/60 transition-colors"
+              ? "relative inline-flex items-center justify-center gap-1.5 rounded-md border border-gold-500 bg-gold-50 px-2.5 py-1.5 text-[12px] font-semibold text-gold-800 hover:bg-gold-100 transition-colors"
+              : "relative inline-flex items-center justify-center gap-1.5 rounded-md border border-gold-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-gold-800 hover:border-gold-400 hover:bg-gold-50/60 transition-colors"
           }
           title={
             pendingDraft
@@ -477,7 +477,7 @@ function ListingSearch({
                       <span className="text-neutral-500">, {r.city}</span>
                     ) : null}
                   </span>
-                  <span className="block text-[11px] text-neutral-500">
+                  <span className="block text-[12px] text-neutral-500">
                     #{r.mls_number}
                     {r.status ? ` · ${r.status}` : ""}
                     {formatPrice(r.list_price) ? ` · ${formatPrice(r.list_price)}` : ""}
@@ -585,7 +585,7 @@ function PrepSection({
 
   return (
     <section>
-      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+      <h3 className="text-[12px] font-semibold uppercase tracking-wider text-neutral-500">
         1 · Create the project
       </h3>
       {/* The exact click path, verified in AutoReel 8/05. The address is
@@ -631,7 +631,7 @@ function PrepSection({
           <ExternalGlyph />
         </button>
         {addressCopied ? (
-          <span className="text-[11px] font-medium text-emerald-700">
+          <span className="text-[12px] font-medium text-emerald-700">
             ✓ Address copied — ready to paste
           </span>
         ) : null}
@@ -666,12 +666,12 @@ function PrepSection({
               {saving ? "Saving…" : "Save"}
             </button>
           </div>
-          <p className="mt-1 text-[11px] text-neutral-400">
+          <p className="mt-1 text-[12px] text-neutral-400">
             Copy the address-bar URL from the AutoReel project page so this
             listing's button deep-links straight back to it.
           </p>
           {saveError ? (
-            <p className="mt-1 text-[11px] text-red-700">{saveError}</p>
+            <p className="mt-1 text-[12px] text-red-700">{saveError}</p>
           ) : null}
         </div>
       ) : null}
@@ -759,7 +759,7 @@ function ImportSection({
 
   return (
     <section className="border-t border-neutral-100 pt-4">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+      <h3 className="text-[12px] font-semibold uppercase tracking-wider text-neutral-500">
         2 · Import the finished video
       </h3>
       {doneGpId ? (
@@ -809,7 +809,7 @@ function ImportSection({
             </>
           )}
           {error ? (
-            <p className="mt-1.5 text-[11px] text-red-700">{error}</p>
+            <p className="mt-1.5 text-[12px] text-red-700">{error}</p>
           ) : null}
         </div>
       ) : (
@@ -839,13 +839,13 @@ function ImportSection({
             </button>
           </div>
           {busy ? (
-            <p className="mt-1.5 text-[11px] text-neutral-400">
+            <p className="mt-1.5 text-[12px] text-neutral-400">
               Downloading the video and drafting captions — this can take up to
               a minute for longer reels.
             </p>
           ) : null}
           {error ? (
-            <p className="mt-1.5 text-[11px] text-red-700">{error}</p>
+            <p className="mt-1.5 text-[12px] text-red-700">{error}</p>
           ) : null}
         </>
       )}
@@ -872,11 +872,11 @@ function CopyChip({ label, value }: { label: string; value: string }) {
           .catch(() => undefined);
       }}
       disabled={!value}
-      className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-2 py-1 text-[11px] text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 transition-colors"
+      className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-2 py-1 text-[12px] text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 transition-colors"
       title={value}
     >
       <span className="font-medium">{label}</span>
-      <span className="text-[9px] uppercase tracking-wide font-semibold text-neutral-500">
+      <span className="text-[10px] uppercase tracking-wide font-semibold text-neutral-500">
         {copied ? "✓ copied" : "copy"}
       </span>
     </button>

@@ -35,7 +35,7 @@ export default function BuildingRollupCard({
       <header className="px-5 py-4 border-b border-gold-200/70 bg-gold-50/50">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-gold-800">
+            <div className="text-[12px] font-semibold uppercase tracking-wider text-gold-800">
               Building total
             </div>
             <h2 className="mt-0.5 text-lg font-semibold text-neutral-900 truncate">
@@ -55,7 +55,7 @@ export default function BuildingRollupCard({
               <div className="text-2xl font-bold text-neutral-900 tabular-nums leading-none">
                 {formatCompactNumber(rollup.strip.total_views)}
               </div>
-              <div className="text-[10px] text-neutral-600 uppercase tracking-wider mt-1">
+              <div className="text-[11px] text-neutral-600 uppercase tracking-wider mt-1">
                 combined views
               </div>
             </div>
@@ -71,13 +71,13 @@ export default function BuildingRollupCard({
         />
 
         <div>
-          <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
             Units in this building
           </div>
           <div className="rounded-lg border border-neutral-200 bg-white overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 border-b border-neutral-200">
-                <tr className="text-left text-[11px] uppercase tracking-wider text-neutral-500">
+                <tr className="text-left text-[12px] uppercase tracking-wider text-neutral-500">
                   <th className="px-3 py-2 font-medium">MLS#</th>
                   <th className="px-3 py-2 font-medium">Status</th>
                   <th className="px-3 py-2 font-medium text-right">Price</th>
@@ -98,7 +98,7 @@ export default function BuildingRollupCard({
                             <span className="font-mono text-xs text-neutral-900 font-semibold">
                               {m.mls_number}
                             </span>
-                            <span className="text-[9px] uppercase tracking-wider text-gold-800 bg-gold-100 px-1.5 py-0.5 rounded">
+                            <span className="text-[10px] uppercase tracking-wider text-gold-800 bg-gold-100 px-1.5 py-0.5 rounded">
                               you are here
                             </span>
                           </div>
@@ -111,7 +111,7 @@ export default function BuildingRollupCard({
                           </Link>
                         )}
                         {m.source_mls ? (
-                          <div className="text-[9px] uppercase tracking-wide text-neutral-500 mt-0.5">
+                          <div className="text-[10px] uppercase tracking-wide text-neutral-500 mt-0.5">
                             {m.source_mls}
                           </div>
                         ) : null}
@@ -150,7 +150,7 @@ function StatusBadge({ status }: { status: string }) {
   const m = map[status] ?? { label: status, cls: "bg-neutral-100 text-neutral-700 ring-neutral-200" };
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${m.cls}`}
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium ring-1 ${m.cls}`}
     >
       {m.label}
     </span>

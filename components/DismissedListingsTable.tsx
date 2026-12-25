@@ -71,7 +71,7 @@ export default function DismissedListingsTable({ rows }: Props) {
   return (
     <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
       <table className="w-full text-sm">
-        <thead className="bg-neutral-50 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+        <thead className="bg-neutral-50 text-[12px] font-semibold uppercase tracking-wide text-neutral-500">
           <tr>
             <th className="text-left px-4 py-2.5">Listing</th>
             <th className="text-left px-4 py-2.5">Milestone</th>
@@ -143,7 +143,7 @@ function DismissedRow({ row }: { row: DismissedListingRow }) {
             >
               {row.address ?? row.mls_number}
             </Link>
-            <div className="text-[11px] text-neutral-500 truncate">
+            <div className="text-[12px] text-neutral-500 truncate">
               {cityState ? `${cityState} · ` : ""}
               {row.list_price ? formatCurrency(row.list_price) : "—"} ·{" "}
               {row.source_mls ? row.source_mls.toUpperCase() : ""} {row.mls_number}
@@ -152,7 +152,7 @@ function DismissedRow({ row }: { row: DismissedListingRow }) {
         </div>
       </td>
       <td className="px-4 py-3">
-        <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
+        <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[12px] font-medium text-neutral-700">
           {MILESTONE_LABELS[row.post_type] ?? row.post_type}
         </span>
       </td>
@@ -163,7 +163,7 @@ function DismissedRow({ row }: { row: DismissedListingRow }) {
             : "—"}
         </div>
         {row.dismissed_by_name ? (
-          <div className="text-[11px] text-neutral-500">
+          <div className="text-[12px] text-neutral-500">
             by {row.dismissed_by_name}
           </div>
         ) : null}
@@ -174,12 +174,12 @@ function DismissedRow({ row }: { row: DismissedListingRow }) {
           type="button"
           onClick={handleRestore}
           disabled={isPending}
-          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
         >
           {isPending ? "Restoring..." : "Restore"}
         </button>
         {error ? (
-          <p className="mt-1 text-[10px] text-red-700">{error}</p>
+          <p className="mt-1 text-[11px] text-red-700">{error}</p>
         ) : null}
       </td>
     </tr>

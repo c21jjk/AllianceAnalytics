@@ -93,7 +93,7 @@ export default function MorningBriefingCard({
       className="rounded-xl border border-neutral-200 bg-white shadow-card px-4 py-3 md:px-5 md:py-4"
     >
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-700 shrink-0">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-700 shrink-0">
           This morning
         </div>
         <div className="text-sm md:text-base text-neutral-700 leading-relaxed">

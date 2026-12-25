@@ -193,7 +193,7 @@ export default function TimeRangeToggle({
                 )}
               >
                 <span>{opt.label}</span>
-                <span className="text-[10px] tabular-nums text-neutral-400">
+                <span className="text-[11px] tabular-nums text-neutral-400">
                   {opt.shortLabel}
                 </span>
               </button>

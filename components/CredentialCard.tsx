@@ -97,7 +97,7 @@ function TokenExpiryBadge({ status }: { status: FBTokenStatus }) {
   if (days == null) {
     return (
       <span
-        className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[10px]"
+        className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[11px]"
         title="Token does not expire"
       >
         No expiry
@@ -107,7 +107,7 @@ function TokenExpiryBadge({ status }: { status: FBTokenStatus }) {
   if (days < 0) {
     return (
       <span
-        className="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200 text-[10px]"
+        className="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200 text-[11px]"
         title={status.expires_at_iso ?? ""}
       >
         Token expired
@@ -117,7 +117,7 @@ function TokenExpiryBadge({ status }: { status: FBTokenStatus }) {
   if (days < 7) {
     return (
       <span
-        className="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200 text-[10px]"
+        className="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200 text-[11px]"
         title={status.expires_at_iso ?? ""}
       >
         Rotate now · {days}d left
@@ -127,7 +127,7 @@ function TokenExpiryBadge({ status }: { status: FBTokenStatus }) {
   if (days < 30) {
     return (
       <span
-        className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[10px]"
+        className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[11px]"
         title={status.expires_at_iso ?? ""}
       >
         Rotate soon · {days}d
@@ -136,7 +136,7 @@ function TokenExpiryBadge({ status }: { status: FBTokenStatus }) {
   }
   return (
     <span
-      className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[10px]"
+      className="badge bg-neutral-50 text-neutral-600 ring-1 ring-neutral-200 text-[11px]"
       title={status.expires_at_iso ?? ""}
     >
       {days}d to expiry
@@ -155,20 +155,20 @@ function StatusBadge({
 }) {
   if (hasRow && !active) {
     return (
-      <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[10px]">
+      <span className="badge bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 text-[11px]">
         Paused
       </span>
     );
   }
   if (configured) {
     return (
-      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[10px]">
+      <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-[11px]">
         Configured
       </span>
     );
   }
   return (
-    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[10px]">
+    <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200 text-[11px]">
       Incomplete
     </span>
   );

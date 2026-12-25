@@ -1,6 +1,7 @@
 import { viewsOf } from "@/lib/data/post-metrics";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /**
  * Property data source for the analytics-side `/properties` index.
@@ -102,146 +103,195 @@ function readNum(value: unknown): number {
   return 0;
 }
 
-export interface FetchPropertiesOptions {
+export type ListingStatusTab = "active" | "pending" | "sold" | "expired" | "all";
+
+/** Listings per page on /properties. */
+export const LISTINGS_PAGE_SIZE = 25;
+
+export interface FetchListingsPageOptions {
+  status: ListingStatusTab;
   sort?: PropertySortKey;
-  /**
-   * Filter by NORMALIZED office display label (e.g. "Wildwood Crest"). The
-   * fetcher normalizes the raw `listing_office_name` and matches in code,
-   * since the same office shows up in CMC and SJSR with slightly different
-   * raw strings.
-   */
+  /** Office display name from the `offices` table, e.g. "LBI". */
   office?: string | null;
+  /** Free text over MLS #, address, city, zip and agent. */
+  q?: string | null;
+  /** 1-based. Clamped to the last page. */
+  page?: number;
 }
 
+export interface ListingsPage {
+  rows: Array<PropertySummary & { office_label: string; buyer_side: boolean }>;
+  page: number;
+  page_count: number;
+  total: number;
+  /** Matches per status with the current office + search applied. */
+  counts: Record<ListingStatusTab, number>;
+}
+
+type LightRow = Omit<DbPropertyRow, "public_remarks"> & {
+  office_id: string | null;
+  alliance_role: string | null;
+  buyer_agent_name: string | null;
+};
+
 /**
- * Fetch all properties + per-property post rollups.
+ * One page of the Listings index.
  *
- * Default order: newest listed first (with a fallback to updated_at when
- * listing_date is missing).
+ * Reads a light row for every listing (no remarks) so the status counts,
+ * office filter and search cover the whole inventory, then loads the heavy
+ * parts (remarks, post rollups) for the visible page only.
  */
-export async function fetchProperties(
-  opts: FetchPropertiesOptions = {},
-): Promise<PropertySummary[]> {
+export async function fetchListingsPage(
+  opts: FetchListingsPageOptions,
+): Promise<ListingsPage> {
   const supabase = createAdminClient();
 
-  // Order at the DB layer — listing_date is the canonical sort field, with
-  // a fallback through updated_at for rows missing it. We re-sort in JS for
-  // sort keys that depend on derived data (office display label).
-  let query = supabase
-    .from("properties")
-    .select(
-      "id, mls_number, address, city, state, zip, list_price, listing_date, agent_name, agent_email, agent_phone, hero_image_url, is_coming_soon, status, source_mls, listing_office_name, dom_days, property_type, bedrooms, bathrooms_full, bathrooms_half, public_remarks, updated_at",
-    )
-    .limit(500);
+  const [{ data: all }, { data: officeRows }] = await Promise.all([
+    fetchAllRows<LightRow>("listings/index", (from, to) =>
+      supabase
+        .from("properties")
+        .select(
+          "id, mls_number, address, city, state, zip, list_price, listing_date, agent_name, agent_email, agent_phone, buyer_agent_name, hero_image_url, is_coming_soon, status, source_mls, listing_office_name, office_id, alliance_role, dom_days, property_type, bedrooms, bathrooms_full, bathrooms_half, updated_at",
+        )
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+    supabase.from("offices").select("id, name"),
+  ]);
+  const officeName = new Map(
+    ((officeRows ?? []) as { id: string; name: string }[]).map((o) => [
+      o.id,
+      o.name,
+    ]),
+  );
+  const labelOf = (p: LightRow): string =>
+    (p.office_id ? officeName.get(p.office_id) : undefined) ??
+    normalizeOfficeName(p.listing_office_name);
 
-  switch (opts.sort) {
-    case "oldest":
-      query = query.order("listing_date", { ascending: true, nullsFirst: false });
-      break;
-    case "price_desc":
-      query = query.order("list_price", { ascending: false, nullsFirst: false });
-      break;
-    case "price_asc":
-      query = query.order("list_price", { ascending: true, nullsFirst: false });
-      break;
-    case "dom_desc":
-      query = query.order("dom_days", { ascending: false, nullsFirst: false });
-      break;
-    case "office_asc":
-      query = query.order("listing_office_name", { ascending: true, nullsFirst: false });
-      break;
-    case "newest":
-    default:
-      query = query
-        .order("listing_date", { ascending: false, nullsFirst: false })
-        .order("updated_at", { ascending: false });
+  const words = (opts.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const matching = all.filter((p) => {
+    if (opts.office && labelOf(p) !== opts.office) return false;
+    if (words.length === 0) return true;
+    const hay = [
+      p.mls_number,
+      p.address,
+      p.city,
+      p.zip,
+      p.agent_name,
+      p.buyer_agent_name,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+
+  const counts: ListingsPage["counts"] = {
+    active: 0,
+    pending: 0,
+    sold: 0,
+    expired: 0,
+    all: matching.length,
+  };
+  for (const p of matching) counts[p.status] += 1;
+
+  const filtered =
+    opts.status === "all"
+      ? matching
+      : matching.filter((p) => p.status === opts.status);
+  sortListings(filtered, opts.sort ?? "newest", labelOf);
+
+  const page_count = Math.max(1, Math.ceil(filtered.length / LISTINGS_PAGE_SIZE));
+  const page = Math.min(Math.max(1, opts.page ?? 1), page_count);
+  const visible = filtered.slice(
+    (page - 1) * LISTINGS_PAGE_SIZE,
+    page * LISTINGS_PAGE_SIZE,
+  );
+  const ids = visible.map((p) => p.id);
+  if (ids.length === 0) {
+    return { rows: [], page, page_count, total: 0, counts };
   }
 
-  const { data: rows, error } = await query;
-  if (error || !rows) {
-    console.error("fetchProperties:", error);
-    return [];
-  }
-
-  let properties = rows as DbPropertyRow[];
-  if (properties.length === 0) return [];
-
-  // Office filter (post-normalization).
-  if (opts.office) {
-    const target = opts.office;
-    properties = properties.filter(
-      (p) => normalizeOfficeName(p.listing_office_name) === target,
-    );
-  }
-
-  // Bulk fetch post metrics for all linked posts at once and aggregate.
-  const propertyIds = properties.map((p) => p.id);
-  const { data: postRows } = propertyIds.length
-    ? await supabase
+  const [{ data: remarkRows }, { data: postRows }] = await Promise.all([
+    supabase.from("properties").select("id, public_remarks").in("id", ids),
+    fetchAllRows<DbPostMetricsRow>("listings/post-rollup", (from, to) =>
+      supabase
         .from("posts")
         .select("property_id, metrics")
-        .in("property_id", propertyIds)
-    : { data: [] };
-
+        .in("property_id", ids)
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+  ]);
+  const remarks = new Map(
+    ((remarkRows ?? []) as { id: string; public_remarks: string | null }[]).map(
+      (r) => [r.id, r.public_remarks],
+    ),
+  );
   const rollup = new Map<
     string,
     { post_count: number; total_reach: number; total_engagements: number }
   >();
-  for (const r of (postRows ?? []) as DbPostMetricsRow[]) {
+  for (const r of postRows) {
     if (!r.property_id) continue;
     const m = r.metrics ?? {};
-    const reach = viewsOf(m);
-    const engagements =
-      readNum(m.likes) +
-      readNum(m.comments) +
-      readNum(m.shares) +
-      readNum(m.saves);
     const cur = rollup.get(r.property_id) ?? {
       post_count: 0,
       total_reach: 0,
       total_engagements: 0,
     };
     cur.post_count += 1;
-    cur.total_reach += reach;
-    cur.total_engagements += engagements;
+    cur.total_reach += viewsOf(m);
+    cur.total_engagements +=
+      readNum(m.likes) + readNum(m.comments) + readNum(m.shares) + readNum(m.saves);
     rollup.set(r.property_id, cur);
   }
 
-  return properties.map((p) => {
-    const r = rollup.get(p.id) ?? {
-      post_count: 0,
-      total_reach: 0,
-      total_engagements: 0,
-    };
-    return {
-      id: p.id,
-      mls_number: p.mls_number,
-      address: p.address,
-      city: p.city,
-      state: p.state,
-      zip: p.zip,
-      list_price: p.list_price,
-      listing_date: p.listing_date,
-      agent_name: p.agent_name,
-      agent_email: p.agent_email,
-      agent_phone: p.agent_phone,
-      hero_image_url: p.hero_image_url,
+  return {
+    page,
+    page_count,
+    total: filtered.length,
+    counts,
+    rows: visible.map((p) => ({
+      ...p,
       is_coming_soon: p.is_coming_soon === true,
-      status: p.status,
-      source_mls: p.source_mls,
-      listing_office_name: p.listing_office_name,
-      dom_days: p.dom_days,
-      property_type: p.property_type,
-      bedrooms: p.bedrooms,
-      bathrooms_full: p.bathrooms_full,
-      bathrooms_half: p.bathrooms_half,
-      public_remarks: p.public_remarks,
-      post_count: r.post_count,
-      total_reach: r.total_reach,
-      total_engagements: r.total_engagements,
-      updated_at: p.updated_at,
-    };
-  });
+      public_remarks: remarks.get(p.id) ?? null,
+      post_count: rollup.get(p.id)?.post_count ?? 0,
+      total_reach: rollup.get(p.id)?.total_reach ?? 0,
+      total_engagements: rollup.get(p.id)?.total_engagements ?? 0,
+      office_label: labelOf(p),
+      buyer_side: p.alliance_role === "buyer",
+    })),
+  };
+}
+
+/** In-place sort. Missing values always go last. */
+function sortListings(
+  rows: LightRow[],
+  sort: PropertySortKey,
+  labelOf: (p: LightRow) => string,
+): void {
+  const by = (
+    get: (p: LightRow) => string | number | null,
+    dir: 1 | -1,
+  ) => (a: LightRow, b: LightRow): number => {
+    const x = get(a);
+    const y = get(b);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return x < y ? -dir : x > y ? dir : 0;
+  };
+  const newest = by((p) => p.listing_date ?? null, -1);
+  const primary: Record<PropertySortKey, (a: LightRow, b: LightRow) => number> = {
+    newest,
+    oldest: by((p) => p.listing_date ?? null, 1),
+    price_desc: by((p) => (p.list_price === null ? null : Number(p.list_price)), -1),
+    price_asc: by((p) => (p.list_price === null ? null : Number(p.list_price)), 1),
+    office_asc: by(labelOf, 1),
+    dom_desc: by((p) => p.dom_days, -1),
+  };
+  rows.sort((a, b) => primary[sort](a, b) || newest(a, b));
 }
 
 /**
@@ -275,6 +325,10 @@ const OFFICE_CODE_MAP: Record<string, string> = {
   s104l: "North Cape May", // verified via 10 Empire Dr (CMC: NCM, SJSR: S104L)
   s104b: "Wildwood Crest",  // verified via 236 Roseann Ave (CMC: wc, SJSR: S104B)
   o1o4j: "Ocean City",      // verified via 430 S Shore Rd (CMC: oc, SJSR: O1O4J)
+  s104i: "Ocean City",
+  // Bright
+  shipbottom: "LBI",
+  cherryhilll: "Cherry Hill", // feed typo, three Ls
 };
 
 export function normalizeOfficeName(raw: string | null | undefined): string {

@@ -117,7 +117,7 @@ export default function GroupCard({
               </p>
               <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                 {group.agent_name ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] font-medium text-neutral-700">
                     <PersonIcon />
                     {group.agent_name}
                   </span>
@@ -125,7 +125,7 @@ export default function GroupCard({
                 {/* MLS inline chip removed — the right-rail Property block
                     owns MLS add/edit for both linked AND unlinked cards. */}
                 {group.category ? (
-                  <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700 capitalize">
+                  <span className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] font-medium text-neutral-700 capitalize">
                     {group.category}
                   </span>
                 ) : null}
@@ -139,7 +139,7 @@ export default function GroupCard({
             <div className="flex flex-col items-end gap-1 shrink-0 pointer-events-auto">
               {group.is_locked ? (
                 <span
-                  className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600"
+                  className="inline-flex items-center rounded-md bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600"
                   title="This group was manually merged and is locked from the auto-grouper."
                 >
                   Manual
@@ -247,7 +247,7 @@ function PlatformPill({ platform }: { platform: Platform }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-md ring-1 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
         styles,
       )}
       style={fallback}

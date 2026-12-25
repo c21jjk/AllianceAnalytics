@@ -46,37 +46,37 @@ export default async function WeeklyReportPreviewPage() {
 
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Subject
           </div>
           <div className="mt-1 text-neutral-800 font-medium">{subject}</div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Recipients (cron)
           </div>
           <div className="mt-1 text-neutral-800 font-medium text-lg">
             {recipientEmails.length}
           </div>
-          <div className="text-[11px] text-neutral-500">
+          <div className="text-[12px] text-neutral-500">
             subscribers opted into the weekly report
           </div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Window
           </div>
           <div className="mt-1 text-neutral-800 font-medium">
             {data.weekStartLabel}–{data.weekEndLabel}
           </div>
-          <div className="text-[11px] text-neutral-500">
+          <div className="text-[12px] text-neutral-500">
             most-recent completed Mon&ndash;Sun (ET)
           </div>
         </div>
       </div>
 
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
-        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">
+        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[12px] text-neutral-500 uppercase tracking-wider font-semibold">
           Email body
         </div>
         <iframe

@@ -45,7 +45,7 @@ export default function DeliveryStatusPill({
       <span
         className={clsx(
           "inline-flex items-center gap-1.5 rounded-full",
-          "px-2 py-0.5 text-[10px] font-medium",
+          "px-2 py-0.5 text-[11px] font-medium",
           "ring-1",
           bg,
           text,
@@ -59,7 +59,7 @@ export default function DeliveryStatusPill({
       {isViewed && viewCount > 1 ? (
         <span
           className={clsx(
-            "ml-1 text-[10px] font-medium text-emerald-700",
+            "ml-1 text-[11px] font-medium text-emerald-700",
             "bg-emerald-50 px-1.5 py-0.5 rounded-full ring-1 ring-emerald-200",
           )}
         >

@@ -6,8 +6,6 @@ interface PageHeaderProps {
   description?: string;
   /** Small uppercase eyebrow above the title (e.g. "Properties · 21 active") */
   eyebrow?: string;
-  /** Small tag rendered next to the title (e.g. "Coming in Phase 3") */
-  phaseTag?: string;
   /** Right-aligned content slot, typically buttons or pill groups */
   actions?: React.ReactNode;
 }
@@ -24,14 +22,13 @@ export default function PageHeader({
   title,
   description,
   eyebrow,
-  phaseTag,
   actions,
 }: PageHeaderProps) {
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-700 mb-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-700 mb-1.5">
             {eyebrow}
           </div>
         ) : null}
@@ -44,7 +41,6 @@ export default function PageHeader({
             <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-neutral-900">
               {title}
             </h1>
-            {phaseTag ? <span className="badge-neutral">{phaseTag}</span> : null}
           </div>
         ) : null}
         {description ? (

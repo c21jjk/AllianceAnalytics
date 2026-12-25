@@ -24,6 +24,7 @@ export default function PropertyOfficeFilter({ options, value }: Props) {
     const url = new URLSearchParams(params.toString());
     if (next) url.set("office", next);
     else url.delete("office");
+    url.delete("page");
     startTransition(() => {
       const qs = url.toString();
       // Preserve scroll so office filter doesn't snap back to top of list.
@@ -72,7 +73,7 @@ function Chip({
       type="button"
       onClick={onClick}
       className={clsx(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 transition-colors",
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-medium ring-1 transition-colors",
         active
           ? "bg-neutral-900 text-white ring-neutral-900"
           : "bg-white text-neutral-700 ring-neutral-200 hover:bg-neutral-50",

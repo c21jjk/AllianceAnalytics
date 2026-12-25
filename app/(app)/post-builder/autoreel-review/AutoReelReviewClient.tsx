@@ -187,14 +187,14 @@ export default function AutoReelReviewClient({ reel }: { reel: ImportedReelData 
 
         {reel.instagram_hashtags.length > 0 ? (
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+            <div className="text-[12px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
               Hashtags (appended automatically)
             </div>
             <div className="flex flex-wrap gap-1">
               {reel.instagram_hashtags.map((h) => (
                 <span
                   key={h}
-                  className="inline-flex rounded bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[11px] font-mono text-neutral-600"
+                  className="inline-flex rounded bg-neutral-100 ring-1 ring-neutral-200 px-1.5 py-0.5 text-[12px] font-mono text-neutral-600"
                 >
                   {h}
                 </span>
@@ -262,7 +262,7 @@ export default function AutoReelReviewClient({ reel }: { reel: ImportedReelData 
           </div>
         ) : null}
 
-        <p className="text-[11px] text-neutral-400 leading-relaxed">
+        <p className="text-[12px] text-neutral-400 leading-relaxed">
           Publishing runs through the standard pipeline: FB + IG reel publish,
           post tracking, and the instant agent notification email.
         </p>
@@ -286,7 +286,7 @@ function CaptionEditor({
 }) {
   return (
     <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+      <div className="text-[12px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
         {label}
       </div>
       <textarea

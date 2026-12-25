@@ -119,7 +119,7 @@ export default async function MobileAlertsPage() {
                       >
                         {row.title}
                       </p>
-                      <span className="shrink-0 text-[11px] text-neutral-400">
+                      <span className="shrink-0 text-[12px] text-neutral-400">
                         {timeAgo(row.created_at)}
                       </span>
                     </div>

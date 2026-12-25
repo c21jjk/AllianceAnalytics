@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { AllianceRole, ListingMilestone } from "@/lib/data/recently-sold";
 import { formatCurrency } from "@/lib/format";
-import OfficeThumbBadge from "./OfficeThumbBadge";
+import { officeName } from "@/lib/office-names";
 import ComingSoonBanner from "./ComingSoonBanner";
 import PostedCheckbox, { type MilestonePostType } from "./PostedCheckbox";
 import AutoReelLaunchButton from "./AutoReelPanel";
@@ -121,8 +121,6 @@ export default function MilestoneListingRow({
         borderTop: isFirst ? "none" : "1px solid #ececec",
       }}
     >
-      {/* Hero — office short_code strip pinned to the bottom edge so every
-          section reads office attribution the same way Recently Listed does. */}
       <Link
         href={`/properties/${mls}`}
         className="hover:opacity-70 transition-opacity"
@@ -150,7 +148,6 @@ export default function MilestoneListingRow({
             }}
           />
         ) : null}
-        <OfficeThumbBadge code={listing.office_short_code} />
         {listing.is_coming_soon && !ribbon ? <ComingSoonBanner size="sm" /> : null}
         {ribbon}
       </Link>
@@ -163,7 +160,7 @@ export default function MilestoneListingRow({
           className="hover:opacity-70 transition-opacity"
           style={{
             display: "block",
-            fontSize: 13,
+            fontSize: 14,
             lineHeight: 1.3,
             color: "#171717",
             fontWeight: 500,
@@ -176,7 +173,7 @@ export default function MilestoneListingRow({
           {cityState ? (
             // why: town steps down a size so the address owns the line —
             // approved mockup v2, consistent with the OH + Recently Listed chips.
-            <span style={{ color: "#737373", fontWeight: 400, fontSize: 11.5 }}>
+            <span style={{ color: "#525250", fontWeight: 400, fontSize: 12.5 }}>
               , {cityState}
             </span>
           ) : null}
@@ -188,8 +185,8 @@ export default function MilestoneListingRow({
         <div
           style={{
             marginTop: 3,
-            fontSize: 11,
-            color: "#737373",
+            fontSize: 12,
+            color: "#525250",
             fontWeight: 400,
             whiteSpace: "nowrap",
             overflow: "hidden",
@@ -207,17 +204,17 @@ export default function MilestoneListingRow({
               {formatCurrency(listing.display_price)}
             </span>
           ) : (
-            <span style={{ color: "#a3a3a3" }}>—</span>
+            <span style={{ color: "#6b6b67" }}>—</span>
           )}
           <span style={{ color: "#d4d4d4" }}> · </span>
-          <span style={{ color: "#737373" }}>
+          <span style={{ color: "#525250" }}>
             {eyebrowPrefix} {dateLabel}
           </span>
           {listing.office_short_code ? (
             <>
               <span style={{ color: "#d4d4d4" }}> · </span>
-              <span className="text-gold-700 font-semibold uppercase tracking-wide">
-                {listing.office_short_code}
+              <span className="text-gold-700 font-semibold">
+                {officeName(listing.office_short_code)}
               </span>
             </>
           ) : null}
@@ -258,8 +255,8 @@ export default function MilestoneListingRow({
             listing.post_made
               ? // Already handled — go quiet so a finished row stops competing
                 // for attention. Still clickable; nothing is hidden.
-                "inline-flex items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-neutral-600 hover:border-gold-300 hover:text-gold-800 transition-colors"
-              : "inline-flex items-center justify-center gap-1.5 rounded-md bg-gold-500 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-gold-600 transition-colors"
+                "inline-flex items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-neutral-600 hover:border-gold-300 hover:text-gold-800 transition-colors"
+              : "inline-flex items-center justify-center gap-1.5 rounded-md bg-gold-500 px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-gold-600 transition-colors"
           }
           title={
             buildOverride
@@ -377,8 +374,8 @@ function AllianceRoleLine({
     <div
       style={{
         marginTop: 2,
-        fontSize: 11,
-        color: "#737373",
+        fontSize: 12,
+        color: "#525250",
         fontWeight: 400,
         whiteSpace: "nowrap",
         overflow: "hidden",
@@ -387,7 +384,7 @@ function AllianceRoleLine({
     >
       {showListing ? (
         <span>
-          <span style={{ color: "#a3a3a3" }}>Listed by </span>
+          <span style={{ color: "#6b6b67" }}>Listed by </span>
           <span style={{ color: "#171717", fontWeight: 500 }}>
             {listingAgent}
           </span>
@@ -398,7 +395,7 @@ function AllianceRoleLine({
       ) : null}
       {showBuyer ? (
         <span>
-          <span style={{ color: "#a3a3a3" }}>Buyer&rsquo;s agent: </span>
+          <span style={{ color: "#6b6b67" }}>Buyer&rsquo;s agent: </span>
           <span style={{ color: "#171717", fontWeight: 500 }}>{buyerAgent}</span>
         </span>
       ) : null}

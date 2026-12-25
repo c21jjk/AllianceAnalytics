@@ -359,7 +359,7 @@ export default function AudioLibraryClient({ tracks }: Props) {
                       {track.track_name}
                     </span>
                     {!track.is_active ? (
-                      <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-600">
+                      <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">
                         Inactive
                       </span>
                     ) : null}
@@ -374,7 +374,7 @@ export default function AudioLibraryClient({ tracks }: Props) {
                     {(track.post_type ?? []).map((pt) => (
                       <span
                         key={pt}
-                        className="rounded bg-gold-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-800"
+                        className="rounded bg-gold-50 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-gold-800"
                       >
                         {AUDIO_POST_TYPE_RULES[
                           pt as (typeof AUDIO_POST_TYPES)[number]

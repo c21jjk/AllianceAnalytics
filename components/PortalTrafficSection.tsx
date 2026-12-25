@@ -3,7 +3,7 @@ import { formatCompactNumber } from "@/lib/format";
 
 interface PortalTrafficSectionProps {
   mlsNumber: string;
-  sourceMls: "cmc" | "sjsr";
+  sourceMls: "cmc" | "sjsr" | "bright";
   /** Trailing window in days. Default 90 — full Cape May DOM arc. */
   windowDays?: number;
 }
@@ -122,7 +122,7 @@ export default async function PortalTrafficSection({
           <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 border-b border-neutral-200">
-                <tr className="text-left text-[11px] uppercase tracking-wider text-neutral-500">
+                <tr className="text-left text-[12px] uppercase tracking-wider text-neutral-500">
                   <th className="px-4 py-2.5 font-medium">Portal</th>
                   <th className="px-4 py-2.5 font-medium text-right">Views</th>
                   <th className="px-4 py-2.5 font-medium text-right">Saves</th>
@@ -141,7 +141,7 @@ export default async function PortalTrafficSection({
                         {p.portal_name}
                       </div>
                       {p.portal_type ? (
-                        <div className="text-[11px] text-neutral-500">
+                        <div className="text-[12px] text-neutral-500">
                           {p.portal_type}
                         </div>
                       ) : null}
@@ -188,7 +188,7 @@ function MetricCard({
           : "rounded-xl border border-neutral-200 bg-white shadow-card p-4"
       }
     >
-      <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+      <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
         {label}
       </div>
       <div
@@ -200,7 +200,7 @@ function MetricCard({
       >
         {value}
       </div>
-      <div className="mt-1 text-[11px] text-neutral-500">{sub}</div>
+      <div className="mt-1 text-[12px] text-neutral-500">{sub}</div>
     </div>
   );
 }
@@ -247,7 +247,7 @@ function DailySparkline({
         <div className="text-xs font-medium uppercase tracking-wider text-neutral-500">
           Daily views — {daily.length} days
         </div>
-        <div className="text-[11px] text-neutral-500 tabular-nums">
+        <div className="text-[12px] text-neutral-500 tabular-nums">
           peak {max.toLocaleString()} on{" "}
           {daily.find((d) => d.views === max)?.metric_date ?? ""}
         </div>
@@ -268,7 +268,7 @@ function DailySparkline({
           strokeLinejoin="round"
         />
       </svg>
-      <div className="flex items-center justify-between text-[10px] text-neutral-500 tabular-nums mt-1">
+      <div className="flex items-center justify-between text-[11px] text-neutral-500 tabular-nums mt-1">
         <span>{daily[0].metric_date}</span>
         <span>{daily[daily.length - 1].metric_date}</span>
       </div>

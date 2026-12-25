@@ -221,7 +221,7 @@ function ThumbCell({
   const url = template.preview_image_url;
   if (!url) {
     return (
-      <div className="flex h-12 w-12 items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 text-[9px] font-medium uppercase tracking-wide text-neutral-400">
+      <div className="flex h-12 w-12 items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 text-[10px] font-medium uppercase tracking-wide text-neutral-400">
         None
       </div>
     );
@@ -448,7 +448,7 @@ function TemplateRow({
           {template.post_types.map((pt) => (
             <span
               key={pt}
-              className="inline-flex items-center rounded-full bg-gold-50 px-2 py-0.5 text-[11px] font-medium text-gold-800 ring-1 ring-gold-200"
+              className="inline-flex items-center rounded-full bg-gold-50 px-2 py-0.5 text-[12px] font-medium text-gold-800 ring-1 ring-gold-200"
             >
               {prettyPostType(pt)}
             </span>
@@ -521,7 +521,7 @@ function FormatChip({ format }: { format: string }) {
         ? "Feed 4:5"
         : "Square 1:1";
   return (
-    <span className="inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-mono font-medium text-neutral-700">
+    <span className="inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-mono font-medium text-neutral-700">
       {label}
     </span>
   );
@@ -537,7 +537,7 @@ function UseCountBadge({ count }: { count: number | undefined }) {
   const n = count ?? 0;
   if (n === 0) {
     return (
-      <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500 ring-1 ring-neutral-200">
+      <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[12px] font-medium text-neutral-500 ring-1 ring-neutral-200">
         Never used
       </span>
     );
@@ -545,7 +545,7 @@ function UseCountBadge({ count }: { count: number | undefined }) {
   const label = n === 1 ? "1 use" : `${n} uses`;
   return (
     <span
-      className="inline-flex items-center rounded-full bg-gold-50 px-2 py-0.5 text-[11px] font-medium text-gold-900 ring-1 ring-gold-200 tabular-nums"
+      className="inline-flex items-center rounded-full bg-gold-50 px-2 py-0.5 text-[12px] font-medium text-gold-900 ring-1 ring-gold-200 tabular-nums"
       title="Posts generated using this template — direct picks + Multi-OH carousel slides"
     >
       {label}
@@ -562,7 +562,7 @@ function PublishStateBadge({ state }: { state: string }) {
         : "bg-neutral-100 text-neutral-600 ring-neutral-200";
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${styles}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium ring-1 ${styles}`}
     >
       {state}
     </span>

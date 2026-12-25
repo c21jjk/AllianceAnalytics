@@ -79,35 +79,35 @@ function OfficeAnnouncementPreviewBody({
     <>
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Subject
           </div>
           <div className="mt-1 text-neutral-800 font-medium">{subject}</div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Audience
           </div>
           <div className="mt-1 text-neutral-800 font-medium">
             {candidate.audience.label}
           </div>
-          <div className="text-[11px] text-neutral-500 font-mono">
+          <div className="text-[12px] text-neutral-500 font-mono">
             {candidate.audience.scope_raw}
           </div>
         </div>
         <div>
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Recipients
           </div>
           <div className="mt-1 text-neutral-800 font-medium text-lg">
             {candidate.recipient_emails.length}
           </div>
-          <div className="text-[11px] text-neutral-500">
+          <div className="text-[12px] text-neutral-500">
             would receive on the next cron tick
           </div>
         </div>
         <div className="sm:col-span-3">
-          <div className="uppercase tracking-wider text-[10px] text-neutral-500 font-semibold">
+          <div className="uppercase tracking-wider text-[11px] text-neutral-500 font-semibold">
             Listing
           </div>
           <div className="mt-1 text-neutral-800 font-medium">{listing}</div>
@@ -115,7 +115,7 @@ function OfficeAnnouncementPreviewBody({
       </div>
 
       <div className="rounded-xl border border-neutral-200 bg-white shadow-card overflow-hidden">
-        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">
+        <div className="bg-neutral-50 border-b border-neutral-100 px-4 py-2 text-[12px] text-neutral-500 uppercase tracking-wider font-semibold">
           Email body
         </div>
         <iframe

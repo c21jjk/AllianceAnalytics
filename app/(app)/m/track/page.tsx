@@ -69,7 +69,7 @@ export default async function MobileTrackPage() {
       {/* 30-day KPI strip */}
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-2xl border border-neutral-200 bg-white p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+          <p className="text-[12px] font-medium uppercase tracking-wide text-neutral-500">
             Views 30d
           </p>
           <p className="mt-1 text-xl font-semibold text-neutral-900">
@@ -86,7 +86,7 @@ export default async function MobileTrackPage() {
           ) : null}
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+          <p className="text-[12px] font-medium uppercase tracking-wide text-neutral-500">
             Engagement
           </p>
           <p className="mt-1 text-xl font-semibold text-neutral-900">
@@ -103,7 +103,7 @@ export default async function MobileTrackPage() {
           ) : null}
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+          <p className="text-[12px] font-medium uppercase tracking-wide text-neutral-500">
             Posts 30d
           </p>
           <p className="mt-1 text-xl font-semibold text-neutral-900">
@@ -153,11 +153,11 @@ export default async function MobileTrackPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${badge.className}`}
+                        className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${badge.className}`}
                       >
                         {badge.label}
                       </span>
-                      <span className="text-[11px] text-neutral-500">{posted}</span>
+                      <span className="text-[12px] text-neutral-500">{posted}</span>
                     </div>
                     <p className="mt-0.5 truncate text-sm font-medium text-neutral-900">
                       {post.property?.address ?? post.caption.slice(0, 60)}

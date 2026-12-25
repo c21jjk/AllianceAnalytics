@@ -4,15 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 /**
- * URL-backed search box for the /properties index. Filters in-memory on
- * MLS / address / city / agent. ~21 listings today so client-side debounced
- * URL updates are fine; if inventory grows past ~500 we'll move filtering
- * to the data fetcher.
- *
- * - Debounce: 250ms keystroke → URL update
- * - scroll: false keeps the user anchored to whatever row they were near
- * - "recent" / empty value strips the param for clean URLs
- * - Esc clears the field and the URL param
+ * URL-backed search box for the Listings page (`?q=`), debounced 250ms.
+ * Typing goes back to page 1 and searches every status. Esc clears it.
  */
 export default function PropertySearchBox({
   initialValue = "",
@@ -41,6 +34,8 @@ export default function PropertySearchBox({
     if (next === lastPushed.current) return;
     lastPushed.current = next;
     const params = new URLSearchParams(search.toString());
+    params.delete("page");
+    params.delete("status");
     if (next.trim().length === 0) {
       params.delete("q");
     } else {

@@ -224,7 +224,7 @@ function AgentRow({
               className="h-12 w-12 rounded-full object-cover ring-1 ring-neutral-200"
             />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-amber-300 bg-amber-50 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-amber-300 bg-amber-50 text-[11px] font-semibold uppercase tracking-wide text-amber-700">
               None
             </div>
           )}
@@ -236,13 +236,13 @@ function AgentRow({
               {row.full_name}
             </span>
             {!row.is_active ? (
-              <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+              <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-neutral-500">
                 Former
               </span>
             ) : null}
             <span
               className={[
-                "rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+                "rounded px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide",
                 needsPhoto
                   ? "bg-amber-100 text-amber-800"
                   : matchKind === "override"
@@ -258,7 +258,7 @@ function AgentRow({
               {MATCH_LABELS[matchKind]}
             </span>
             {row.headshot_is_manual ? (
-              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-700">
+              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-blue-700">
                 Uploaded here
               </span>
             ) : null}
@@ -314,19 +314,19 @@ function AgentRow({
                       : "No phone on file")}
                 </span>
                 {row.phone_source === "override" ? (
-                  <span className="text-[10px] uppercase tracking-wide text-neutral-400">
+                  <span className="text-[11px] uppercase tracking-wide text-neutral-400">
                     set here
                   </span>
                 ) : row.phone_source === "feed" ? (
-                  <span className="text-[10px] uppercase tracking-wide text-neutral-400">
+                  <span className="text-[11px] uppercase tracking-wide text-neutral-400">
                     from MLS
                   </span>
                 ) : row.phone_source === "roster" ? (
-                  <span className="text-[10px] uppercase tracking-wide text-neutral-400">
+                  <span className="text-[11px] uppercase tracking-wide text-neutral-400">
                     from Alliance Dash
                   </span>
                 ) : row.phone_source === "unknown" ? (
-                  <span className="text-[10px] uppercase tracking-wide text-neutral-400">
+                  <span className="text-[11px] uppercase tracking-wide text-neutral-400">
                     cannot check
                   </span>
                 ) : null}

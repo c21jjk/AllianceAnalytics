@@ -1545,7 +1545,7 @@ export default function ReelStudioClient({
               {/* Transition (only with 2+ scenes) */}
               {hasMultipleScenes ? (
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
                     Transition
                   </h3>
                   <select
@@ -1587,7 +1587,7 @@ export default function ReelStudioClient({
                       </option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-[var(--studio-text-faint)]">
+                  <p className="text-[12px] text-[var(--studio-text-faint)]">
                     Applies to every slide.
                   </p>
                 </div>
@@ -1596,7 +1596,7 @@ export default function ReelStudioClient({
               {/* Slide pace (only with photo scenes) */}
               {hasPhotoScenes ? (
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
                     Slide pace
                   </h3>
                   <div
@@ -1625,7 +1625,7 @@ export default function ReelStudioClient({
                       );
                     })}
                   </div>
-                  <span className="text-[11px] tabular-nums text-[var(--studio-text-faint)]">
+                  <span className="text-[12px] tabular-nums text-[var(--studio-text-faint)]">
                     {totalDurationSec}
                   </span>
                 </div>
@@ -1634,7 +1634,7 @@ export default function ReelStudioClient({
               {/* Beat (only with photo scenes) */}
               {hasPhotoScenes ? (
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
                     Beat
                   </h3>
                   <div className="flex items-center gap-1.5">
@@ -1716,7 +1716,7 @@ export default function ReelStudioClient({
           {/* ---- (c) Bottom timeline -------------------------------- */}
           <div className="flex h-[132px] shrink-0 flex-col rounded-lg border border-[var(--studio-border)] bg-[var(--studio-panel)]">
             <div className="flex items-center justify-between px-3 pt-2">
-              <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-text-muted)]">
                 Timeline
               </h3>
               <button

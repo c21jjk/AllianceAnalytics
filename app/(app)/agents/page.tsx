@@ -111,7 +111,7 @@ function SummaryTile({
         : "text-neutral-900";
   return (
     <div className="card p-4">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
         {label}
       </div>
       <div className={`mt-1 text-2xl font-semibold ${valueClass}`}>{value}</div>

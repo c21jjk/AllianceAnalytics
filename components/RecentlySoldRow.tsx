@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useShowMore } from "./ShowMore";
+import { officeName } from "@/lib/office-names";
 import type { ListingMilestone } from "@/lib/data/recently-sold";
 import MilestoneListingRow from "./MilestoneListingRow";
 import BuildRoundupLink from "./BuildRoundupLink";
@@ -60,7 +62,8 @@ export default function RecentlySoldRow({
   }
 
   const noun = listings.length === 1 ? "listing" : "listings";
-  const scope = officeShortCode ? ` (${officeShortCode})` : "";
+  const { visible, moreButton } = useShowMore(listings, 5);
+  const scope = officeShortCode ? ` (${officeName(officeShortCode)})` : "";
 
   return (
     <section
@@ -84,7 +87,7 @@ export default function RecentlySoldRow({
               </span>
               {freshCount > 0 ? <FreshBadge count={freshCount} /> : null}
               {collapsed && freshCount === 0 ? (
-                <span className="inline-flex items-center rounded-full bg-emerald-200/70 ring-1 ring-emerald-300 px-2 py-0.5 text-[11px] font-medium text-emerald-800 tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-emerald-200/70 ring-1 ring-emerald-300 px-2 py-0.5 text-[12px] font-medium text-emerald-800 tabular-nums">
                   {listings.length}
                 </span>
               ) : null}
@@ -112,8 +115,9 @@ export default function RecentlySoldRow({
               {MILESTONE_FLOOR_EMPTY_COPY}
             </div>
           ) : (
+            <>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {listings.map((listing, idx) => (
+              {visible.map((listing, idx) => (
                 <li key={listing.id}>
                   <MilestoneListingRow
                     listing={listing}
@@ -124,6 +128,8 @@ export default function RecentlySoldRow({
                 </li>
               ))}
             </ul>
+            {moreButton}
+            </>
           )}
         </div>
       ) : null}
@@ -136,8 +142,9 @@ export default function RecentlySoldRow({
               {MILESTONE_FLOOR_EMPTY_COPY}
             </div>
           ) : (
+            <>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {listings.map((listing, idx) => (
+              {visible.map((listing, idx) => (
                 <li key={listing.id}>
                   <MilestoneListingRow
                     listing={listing}
@@ -148,6 +155,8 @@ export default function RecentlySoldRow({
                 </li>
               ))}
             </ul>
+            {moreButton}
+            </>
           )}
         </div>
       ) : null}
@@ -158,7 +167,7 @@ export default function RecentlySoldRow({
 function FreshBadge({ count }: { count: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-800 tabular-nums"
+      className="inline-flex items-center gap-1 rounded-full bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 text-[12px] font-semibold text-gold-800 tabular-nums"
       aria-label={`${count} new in the last 24 hours`}
     >
       <span

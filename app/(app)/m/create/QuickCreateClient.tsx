@@ -758,7 +758,7 @@ export default function QuickCreateClient({
               onClick={() => s < step && setStep(s)}
               disabled={s > step}
               className={clsx(
-                "flex-1 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors",
+                "flex-1 rounded-full px-1 py-1.5 text-[12px] font-medium transition-colors",
                 s === step
                   ? "bg-gold-500 text-neutral-900"
                   : s < step
@@ -1049,7 +1049,7 @@ export default function QuickCreateClient({
                       </span>
                     ) : null}
                     {p.source === "storage" ? (
-                      <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
                         Added
                       </span>
                     ) : null}
@@ -1141,7 +1141,7 @@ export default function QuickCreateClient({
                         format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-72 aspect-[4/5]",
                       )}
                     />
-                    <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
                       1 · Design
                     </span>
                   </div>
@@ -1156,7 +1156,7 @@ export default function QuickCreateClient({
                           format === "story_9x16" ? "h-72 aspect-[9/16]" : "h-72 aspect-[4/5]",
                         )}
                       />
-                      <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
                         {i + 2}
                       </span>
                     </div>
